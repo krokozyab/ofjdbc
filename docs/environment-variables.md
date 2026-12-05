@@ -35,6 +35,7 @@ The driver reads its settings from four places. There are two kinds of settings,
 | `ofjdbc.prefetch.threshold` | same | `OFJDBC_PREFETCH_THRESHOLD` | `0.75` | Share of a page read before the next one is requested, `0.0`–`1.0` (`1.0` waits for the whole page) |
 | `prefetchMetadata` | `ofjdbc.metadata.prefetchEnabled` | `OFJDBC_METADATA_PREFETCH_ENABLED` | `false` | Fill the metadata cache in the background; can open many BI Publisher sessions, so off by default |
 | `inferredForeignKeys` | `ofjdbc.inferredForeignKeys` | `OFJDBC_INFERRED_FOREIGN_KEYS` | `true` | Foreign keys inferred from Oracle's views in the key calls, for ER diagrams and JOIN completion; `false` off ([JOIN KEYS](duck_workspace.md#11-join-keys-and-join-paths)) |
+| `nameMatchedForeignKeys` | `ofjdbc.nameMatchedForeignKeys` | `OFJDBC_NAME_MATCHED_FOREIGN_KEYS` | `true` | Also the foreign keys guessed from column names (`NAM_…`) for tables no Oracle view joins; `false` keeps only the keys from views |
 | `profile` | `ofjdbc.profile` | `OFJDBC_PROFILE` | `false` | Page telemetry in the Output panel ([below](#query-profiler-ofjdbc_profile)) |
 | `duckDb` | `ofjdbc.duckDb` | `OFJDBC_DUCK_DB` | `~/.ofjdbc/duck.duckdb` | File of the DUCK workspace; `:memory:` for none |
 | `duckTransactions` | `ofjdbc.duckTransactions` | `OFJDBC_DUCK_TRANSACTIONS` | `false` | Whether Commit and Rollback apply to DUCK tables ([below](#duck-workspace-ofjdbc_duck_db)) |

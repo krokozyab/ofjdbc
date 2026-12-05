@@ -559,13 +559,29 @@ JOIN KEYS AP_INVOICES_ALL GL_JE_LINES
 infers a foreign key from a join when all of this holds:
 
 - the join compares plain columns only (no `NVL`, functions or constants);
-- the columns of exactly one side are that table's whole primary key: that side is the parent. A join of two keys (one
-  to one) counts only when one table's name extends the other's: `GL_JE_LINES_RECON` refers to `GL_JE_LINES`;
-- at least one view uses the join without a literal filter (text or number) on either table. `HZ_CONTACT_POINTS.OWNER_TABLE_ID =
-  HZ_PARTIES.PARTY_ID` holds only for rows whose `OWNER_TABLE_NAME` is `'HZ_PARTIES'`, so it is not a foreign key.
+- the columns of exactly one side hold that table's whole primary key: that side is the parent, and the key is made of
+  those columns only (`ZX_REC_NREC_DIST` joins `ZX_LINES` on `TAX_LINE_ID` and five repeated columns; the key is
+  `TAX_LINE_ID`). A join of two keys (one to one) counts only when one table's name extends the other's:
+  `GL_JE_LINES_RECON` refers to `GL_JE_LINES`;
+- at least one view uses the join without a literal filter (text or number) on either table, or the child's columns
+  carry the names of the key's columns. `RA_CUSTOMER_TRX_LINES_ALL.TAX_LINE_ID = ZX_LINES.TAX_LINE_ID` is used only with
+  `LINE_TYPE = 'TAX'` and is still a key; `HZ_CONTACT_POINTS.OWNER_TABLE_ID = HZ_PARTIES.PARTY_ID` holds only for rows
+  whose `OWNER_TABLE_NAME` is `'HZ_PARTIES'`, so it is not.
+
+**Keys by column names.** Oracle's views never join some tables that do refer to each other (no view joins
+`XLA_AE_HEADERS` to `XLA_EVENTS`). For a pair of tables the views give no key for, a key is also inferred when:
+
+- the child has every column of the parent's primary key under the same name, and both belong to one module (the
+  same prefix: `XLA_`, `ZX_`);
+- exactly one column of the parent's key is named after the parent (`EVENT_ID` of `XLA_EVENTS`, `ENTITY_ID` of
+  `XLA_TRANSACTION_ENTITIES`), no other table of the module has a key of the same column names, and the parent is no
+  work table (`_GT`, `_T`, `_TMP`, `_INT`, a trailing `_`).
+
+These are named `NAM_<parent>_<hash>` and are a guess from names only: about 22,000 on the dev instance tested.
+`nameMatchedForeignKeys=false` turns them off and keeps the keys from views.
 
 `getImportedKeys`, `getExportedKeys` and `getCrossReference` return these keys next to the declared ones (named
-`INF_<parent>_<hash>`), so DBeaver's ER diagrams and JOIN completion show them; `inferredForeignKeys=false` in the URL or
+`INF_<parent>_<hash>`, and `NAM_…` below), so DBeaver's ER diagrams and JOIN completion show them; `inferredForeignKeys=false` in the URL or
 connection properties turns them off. They come from the local cache: the first time the driver lists tables with a cache
 that has none from this version (a new installation, a driver update), it builds the index in the background, once; refresh
 the table in DBeaver when it is done. `JOIN KEYS REFRESH` rebuilds it on demand. On the

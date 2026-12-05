@@ -294,7 +294,7 @@ JOIN KEYS AP_INVOICES_ALL GL_JE_LINES                  -- no direct key: paths t
 
 A path is a hint taken from how Oracle's views join, not a guarantee of a correct join: check the cardinality before you build a report on it.
 
-**Keys in DBeaver.** The same index gives your tools foreign keys: a join whose one side is that table's whole primary key (read from Fusion's `FND_PRIMARY_KEYS`), used by a view without a constant filter, becomes a key named `INF_<parent>_…`. DBeaver shows them under Foreign Keys and References, draws them in ER diagrams and offers the JOIN condition right after `ON`. The driver builds the index once in the background after a new installation or an update; refresh the table when it is done. `?inferredForeignKeys=false` turns them off. Details: [inferred foreign keys](docs/duck_workspace.md#11-join-keys-and-join-paths).
+**Keys in DBeaver.** The same index gives your tools foreign keys: a join whose one side is that table's whole primary key (read from Fusion's `FND_PRIMARY_KEYS`), used by a view without a constant filter (or with the child's column named as the key's), becomes a key named `INF_<parent>_…`. Tables no view joins (`XLA_AE_HEADERS` → `XLA_EVENTS`) get keys from column names within one module, named `NAM_<parent>_…`; `?nameMatchedForeignKeys=false` turns only those off. DBeaver shows them under Foreign Keys and References, draws them in ER diagrams and offers the JOIN condition right after `ON`. The driver builds the index once in the background after a new installation or an update; refresh the table when it is done. `?inferredForeignKeys=false` turns them off. Details: [inferred foreign keys](docs/duck_workspace.md#11-join-keys-and-join-paths).
 
 ### Snapshots and DIFF: see what a patch changed
 
