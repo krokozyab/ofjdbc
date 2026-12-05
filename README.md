@@ -59,7 +59,7 @@ Download the four files and upload them to `/Shared Folders/Custom/Financials` i
 
 The driver uses `DM_ARB2_V3` by itself: wide tables and large results come back several times faster with far less network traffic, and a query may be longer than 32 KB. `DM_ARB` covers the few queries the newer model cannot take and older driver versions. `CHECK SETUP` (step 5) shows what the driver finds.
 
-Using another folder? Name it in the URL (step 3), and point each report to the data model in that folder (open the report → **Edit** → data model).
+Using another folder? Name it in the URL (step 3), and point each report to the data model in that folder (open the report → **Edit** → data model). Each report names its data model by a fixed path in `/Custom/Financials`: otherwise it keeps reading the one there, or fails when there is none.
 
 ### 3. Connect
 In DBeaver, create a JDBC driver, add the downloaded JAR under Libraries, then enter the driver class and connection URL below.
