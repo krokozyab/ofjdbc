@@ -302,7 +302,8 @@ origin fields; a table dropped by hand disappears from the list.
 - `CREATE OR REPLACE TABLE DUCK.x (…)`, `CREATE OR REPLACE TABLE DUCK.x AS SELECT … FROM DUCK.y` or `DROP TABLE DUCK.x`
   forget the recorded origin: the old source SQL no longer describes the table.
 - With `duckTransactions=true` in manual-commit mode the registration is part of the same local transaction: a rollback takes back table and row.
-- `INSERT INTO DUCK.x SELECT …` keeps the original source SQL and updates the time and row count.
+- `INSERT INTO DUCK.x SELECT …` keeps the original source SQL and updates the time and row count. It is refused when
+  a value would be rounded or cut by its column's type.
 - The workspace is shared by all environments **on purpose**; the registry is what tells a DEV table from a PROD one.
 
 ## 7. `REFRESH`: full and incremental
@@ -339,7 +340,9 @@ travel:
    The `ORDER BY` matters: pages are separate requests and without an order a page boundary on changing data loses or
    repeats rows.
 3. The delta lands in a temporary table; if the same key appears twice, the newest version wins.
-4. `MERGE INTO` updates matching keys and inserts new ones, casting to the table's column types.
+4. `MERGE INTO` updates matching keys and inserts new ones, casting to the table's column types. A number that would be rounded, or
+   a time of day a `DATE` column would cut, stops the refresh before anything changes: `REFRESH … FULL` gives the column
+   a type that fits.
 5. The watermark moves to the newest `SINCE` value **of the rows just read** (not the local clock, so a laptop clock
    or time zone cannot skip changes), the registry row is updated, all in one transaction.
 
@@ -454,9 +457,9 @@ REFRESH DUCK.profile_options SNAPSHOT;                  -- snapshot, then reload
 ```
 
 **Storage.** One hidden table per DUCK table, `__ofjdbc_snap_<name>`, holding every version (the table's columns plus
-`__snapshot_ts` and `__snapshot_label`). A snapshot is a **full copy**, so mind the disk for big tables. If the table's
-columns changed since the first snapshot, a new snapshot is refused with the advice to `SNAPSHOTS DROP` and start
-over. The time is the **local clock** — when you took it, not the time of the data in Fusion.
+`__snapshot_ts` and `__snapshot_label`). A snapshot is a **full copy**, so mind the disk for big tables. A snapshot of an
+empty table counts too. If the table's columns or their types changed since the first snapshot (a whole-number column
+that became decimal, say), a new snapshot is refused with the advice to `SNAPSHOTS DROP` and start over. The time is the **local clock** — when you took it, not the time of the data in Fusion.
 
 ```sql
 DIFF DUCK.opts KEY (name, level);                                   -- latest snapshot  vs  now
@@ -489,7 +492,7 @@ A slow query's result vanishes when you close the tab. With history on, the rows
 kept in the workspace, so you can look at them again — tomorrow, offline — without asking Fusion.
 
 **Switch on** per connection with `?history=true` (property `ofjdbc.history`, `-Dofjdbc.history`, `OFJDBC_HISTORY`). Off
-by default. `?historyMaxRows=` (default 1,000,000) caps the rows kept in total; the oldest queries are dropped first.
+by default. `?historyMaxRows=` (default 1,000,000) caps the rows kept in total; the oldest queries are dropped first, and a single query with more rows than that is not kept.
 
 ```sql
 HISTORY                          -- ID, STARTED_AT, ROWS, COMPLETE, FUSION_HOST, SQL_TEXT; newest first (LAST n, default 50)
@@ -552,6 +555,23 @@ JOIN KEYS AP_INVOICES_ALL GL_JE_LINES
   report on it. Output on your instance depends on its views, so results differ between releases.
 - The first call builds the index from all views (about ten seconds on the dev instance tested, longer on a big one); afterwards it is answered locally in milliseconds.
 
+**Foreign keys for your tools.** Building the index also reads the primary keys Fusion describes (`FND_PRIMARY_KEYS`) and
+infers a foreign key from a join when all of this holds:
+
+- the join compares plain columns only (no `NVL`, functions or constants);
+- the columns of exactly one side are that table's whole primary key: that side is the parent. A join of two keys (one
+  to one) counts only when one table's name extends the other's: `GL_JE_LINES_RECON` refers to `GL_JE_LINES`;
+- at least one view uses the join without a literal filter (text or number) on either table. `HZ_CONTACT_POINTS.OWNER_TABLE_ID =
+  HZ_PARTIES.PARTY_ID` holds only for rows whose `OWNER_TABLE_NAME` is `'HZ_PARTIES'`, so it is not a foreign key.
+
+`getImportedKeys`, `getExportedKeys` and `getCrossReference` return these keys next to the declared ones (named
+`INF_<parent>_<hash>`), so DBeaver's ER diagrams and JOIN completion show them; `inferredForeignKeys=false` in the URL or
+connection properties turns them off. They come from the local cache: the first time the driver lists tables with a cache
+that has none from this version (a new installation, a driver update), it builds the index in the background, once; refresh
+the table in DBeaver when it is done. `JOIN KEYS REFRESH` rebuilds it on demand. On the
+dev instance tested: about 1,400 keys between 1,300 pairs of tables, for example `AP_INVOICE_DISTRIBUTIONS_ALL` →
+`AP_INVOICE_LINES_ALL` on `INVOICE_ID, INVOICE_LINE_NUMBER`. They are inferred: check the cardinality before you rely on one.
+
 ## 12. DuckDB 2.0 and your existing files
 
 The driver embeds DuckDB 2.0, whose files use a newer storage format.
@@ -568,7 +588,7 @@ The driver embeds DuckDB 2.0, whose files use a newer storage format.
     workspace is created. To get the tables back, open the old file with the DuckDB version that wrote it (for example
     its command-line shell) and export them; delete the file when you do not need it.
 - **To go back to an older driver build on purpose:** delete `~/.ofjdbc/metadata.db*` and move `duck.duckdb` away first.
-- After upgrading, delete `~/.ofjdbc/metadata.db*` once if navigator types look wrong: column types of Fusion tables
+- After upgrading, run `CLEAR METADATA CACHE` (or delete `~/.ofjdbc/metadata.db*` with DBeaver closed) once if navigator types look wrong: column types of Fusion tables
   with a `TIMESTAMP` column (such as `LAST_UPDATE_DATE`) were cached as text by older builds.
 
 ## 13. Command summary
@@ -606,7 +626,7 @@ Settings: `?duckDb=`, `?history=`, `?historyMaxRows=`, `?nextPageCacheSeconds=` 
 | `The key values from DUCK make the Fusion query N bytes long` | Too many keys for one query. Narrow `DUCK.ids`, or import the Fusion table and join locally. |
 | `More than 50000 key values from DUCK …` | Same; import the table instead. |
 | `DECODE <part> skipped: …` | One decoder could not run; the import stands. The text says why (missing column, no access, unknown lookup type — `LOOKUP '<type>'` shows similar types). |
-| `DUCK.x has no snapshots` / `has other columns now than when it was first snapshotted` | Take a snapshot first, or `SNAPSHOTS DROP DUCK.x` and start again. |
+| `DUCK.x has no snapshots` / `has other columns` (or `column types`) `now than when it was first snapshotted` | Take a snapshot first, or `SNAPSHOTS DROP DUCK.x` and start again. |
 | `No history entry N` | `HISTORY` lists the entries; history is recorded only with `?history=true`. |
 | `reused N part(s) fetched from Fusion by the previous run` | Not an error: the next result page reused the earlier fetch. |
 | `The DUCK workspace … was written by a different DuckDB version …` | Section 12: the old file was moved aside, a new workspace created. |

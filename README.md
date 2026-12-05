@@ -38,6 +38,7 @@ Oracle Fusion Cloud doesn't allow direct database connections. Developers and co
 - **A standard JDBC driver** — DBeaver, IntelliJ, any JDBC tool or JVM program. Fusion sits next to your other databases (EBS, PostgreSQL, …) in the same window.
 - **Windows, macOS, Linux** — wherever Java runs.
 - **Metadata autocomplete** — Fusion tables and columns are cached locally.
+- **Keys and ER diagrams** — primary keys from Fusion's own key catalog and foreign keys inferred from Oracle's views, so DBeaver draws ER diagrams and suggests JOIN conditions.
 - **Exports** — whatever your client offers (DBeaver: CSV, Excel, JSON, Parquet, …), and `#d COPY` straight to Parquet or CSV.
 - **Pipelines and code** — any JVM job (Airflow, NiFi, Talend, your own Java/Kotlin) runs the same SQL.
 - **AI** — the [ofrag](https://github.com/krokozyab/ofrag) MCP server lets Claude, OpenAI or Gemini query Fusion through it.
@@ -169,6 +170,7 @@ The workspace `~/.ofjdbc/duck.duckdb` is shared by all your Fusion connections, 
 | `FIND FUSION TABLE 'GL_JE%'` | Tables and views whose name or description matches the pattern (`'%journal%'` searches descriptions). Answered from the local cache in milliseconds. |
 | `FIND FUSION COLUMN 'INVOICE_NUM'` | Tables and views having a matching column (`'%invoice number%'` searches column descriptions), with type, width and description. |
 | `JOIN KEYS AP_INVOICES_ALL [AP_INVOICE_LINES_ALL]` | How tables join, learned from Oracle's own view definitions (all `FND_VIEWS`): join condition, number of views using it, example views. For two tables with no key of their own it finds paths through up to two intermediate tables. |
+| `CLEAR METADATA CACHE` | Empties the local metadata cache (tables, columns, keys, join index) so it is read again from Fusion; refresh the connection afterwards. DUCK tables and history stay. |
 | `LOOKUP 'INVOICE TYPE'` | Values of a lookup type (code, meaning, description, enabled, dates); suggests similar type names when nothing matches. |
 | `ESS REQUESTS ['ImportPayables%'] [LAST 20]` | Latest ESS requests (job, decoded state, submitter, start/end, elapsed, error message); `ESS REQUEST 1234567` shows one request with its parameters, properties and child requests; `TIMELINE ESS 1234567` the request and all requests below it in time order. |
 | `USER ACCESS 'john.smith'` | A user's account, roles (job/abstract/data, how provisioned) and data access (business units, ledgers, …). |
@@ -291,6 +293,8 @@ JOIN KEYS AP_INVOICES_ALL GL_JE_LINES                  -- no direct key: paths t
 ```
 
 A path is a hint taken from how Oracle's views join, not a guarantee of a correct join: check the cardinality before you build a report on it.
+
+**Keys in DBeaver.** The same index gives your tools foreign keys: a join whose one side is that table's whole primary key (read from Fusion's `FND_PRIMARY_KEYS`), used by a view without a constant filter, becomes a key named `INF_<parent>_…`. DBeaver shows them under Foreign Keys and References, draws them in ER diagrams and offers the JOIN condition right after `ON`. The driver builds the index once in the background after a new installation or an update; refresh the table when it is done. `?inferredForeignKeys=false` turns them off. Details: [inferred foreign keys](docs/duck_workspace.md#11-join-keys-and-join-paths).
 
 ### Snapshots and DIFF: see what a patch changed
 

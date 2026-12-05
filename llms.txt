@@ -17,7 +17,8 @@ OFJDBC wraps this SOAP mechanism in a standard JDBC driver. Any tool that speaks
 - **DBeaver & DataGrip compatible** — schema browser, autocomplete, data export all work
 - **Three auth modes** — Basic (user/password), Bearer (JWT), Browser SSO (Chrome CDP with MFA)
 - **Automatic pagination** — injects OFFSET/FETCH, async prefetch of next page
-- **Local metadata cache** — DuckDB at `~/.ofjdbc/metadata.db`, persists across sessions
+- **Local metadata cache** — DuckDB at `~/.ofjdbc/metadata.db`, persists across sessions; `CLEAR METADATA CACHE` empties it
+- **Keys for ER diagrams** — primary keys from FND_PRIMARY_KEYS, foreign keys inferred from Oracle's view joins (`INF_…`, `inferredForeignKeys=true` by default)
 - **SQL validation** — 49 validators + Oracle error enhancer with line/column/caret output
 - **Circuit breaker & retry** — exponential backoff with jitter, fast-fail on service outage
 - **HR secured views** — auto-substitutes HR base tables with row-level security views

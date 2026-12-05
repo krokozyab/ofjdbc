@@ -69,4 +69,4 @@ This guide provides detailed instructions for setting up the OFJDBC driver in yo
 
 The driver uses a local DuckDB database to cache metadata.
 *   **Location:** `~/.ofjdbc/metadata.db`
-*   **Invalidation:** If you update the driver or schema changes significantly, delete `metadata.db` and `metadata.db.wal` from your user folder to force a refresh.
+*   **Invalidation:** If you update the driver or schema changes significantly, run `CLEAR METADATA CACHE` in a SQL editor and refresh the connection (F5); DUCK tables and history are kept. Deleting `metadata.db` and `metadata.db.wal` with DBeaver closed does the same.
