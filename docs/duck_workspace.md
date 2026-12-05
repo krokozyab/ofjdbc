@@ -575,9 +575,10 @@ infers a foreign key from a join when all of this holds:
   same prefix: `XLA_`, `ZX_`);
 - exactly one column of the parent's key is named after the parent (`EVENT_ID` of `XLA_EVENTS`, `ENTITY_ID` of
   `XLA_TRANSACTION_ENTITIES`), no other table of the module has a key of the same column names, and the parent is no
-  work table (`_GT`, `_T`, `_TMP`, `_INT`, a trailing `_`).
+  work table (`_GT`, `_T`, `_TMP`, `_INT`, a trailing `_`); such a table is no child by name either (an audit copy
+  `GL_LEDGERS_` has the columns of `GL_LEDGERS`).
 
-These are named `NAM_<parent>_<hash>` and are a guess from names only: about 22,000 on the dev instance tested.
+These are named `NAM_<parent>_<hash>` and are a guess from names only: about 14,000 on the dev instance tested.
 `nameMatchedForeignKeys=false` turns them off and keeps the keys from views.
 
 `getImportedKeys`, `getExportedKeys` and `getCrossReference` return these keys next to the declared ones (named
