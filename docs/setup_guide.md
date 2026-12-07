@@ -47,6 +47,8 @@ This guide provides detailed instructions for setting up the OFJDBC driver in yo
 
     <img src="../pics/indexes_meta.png" alt="indexes setting" width="600"/>
 
+7.  **Keys and ER diagrams (DBeaver):** in the driver's **Advanced parameters** tab keep **Driver supports constraints** and **Driver supports references** ticked. Without them tables have no Keys, Foreign Keys and References folders, and View Diagram shows a table alone, without its related tables. After changing them, disconnect and connect again.
+
 ## 🩺 If Something Does Not Work
 
 1.  **Run `CHECK SETUP`** in the SQL editor of the connection. It answers with one row per step, each OK, WARNING, FAILED or OFF with what to do:
