@@ -627,7 +627,11 @@ Intercompany transactions (`FUN_TRX_HEADERS`) have keys to the provider's and th
 to the Payables invoice and to the Receivables transaction they created.
 Shipments reach costing through Oracle's `CST_XLA_WSH_DELIVERY_DETAILS_V` (keys to `WSH_DELIVERY_DETAILS` and
 `CST_INV_TRANSACTIONS`), which picks the inventory or trade event path for each line.
-`slaForeignKeys=false` turns them off.
+Tax lines reach the document lines they were calculated on through the driver's views `OFJDBC_ZX_AP_INVOICE_LINES`
+(`AP_INVOICE_LINES_ALL`), `OFJDBC_ZX_AR_TRX_LINES` (`RA_CUSTOMER_TRX_LINES_ALL`: invoices, credit and debit memos) and
+`OFJDBC_ZX_PO_ORDERS` (`PO_HEADERS_ALL`, and `PO_LINE_LOCATIONS_ALL` when the schedule is not of a draft change): each
+has a key to `ZX_LINES`. These keys are named `ZX_…`.
+`slaForeignKeys=false` turns the `SLA_…` keys off.
 
 `getImportedKeys`, `getExportedKeys` and `getCrossReference` return these keys next to the declared ones (named
 `INF_<parent>_<hash>`, and `NAM_…` below), so DBeaver's ER diagrams and JOIN completion show them; `inferredForeignKeys=false` in the URL or
