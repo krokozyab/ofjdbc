@@ -33,6 +33,13 @@ Oracle Fusion Cloud doesn't allow direct database connections. Developers and co
 </p>
 
 
+<p align="center">
+  <a href="https://youtu.be/9npf2rTBW-Q">
+    <img src="https://img.youtube.com/vi/9npf2rTBW-Q/maxresdefault.jpg" alt="OFJDBC ER Diagrams" width="800">
+  </a>
+</p>
+
+
 ## ✨ Why OFJDBC
 
 - **A standard JDBC driver** — DBeaver, IntelliJ, any JDBC tool or JVM program. Fusion sits next to your other databases (EBS, PostgreSQL, …) in the same window.
