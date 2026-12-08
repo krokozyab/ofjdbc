@@ -581,6 +581,54 @@ infers a foreign key from a join when all of this holds:
 These are named `NAM_<parent>_<hash>` and are a guess from names only: about 14,000 on the dev instance tested.
 `nameMatchedForeignKeys=false` turns them off and keeps the keys from views.
 
+**Keys to subledger transactions.** `XLA_TRANSACTION_ENTITIES` refers to the transaction of each accounting entity by
+`SOURCE_ID_INT_1`…, and which table that is depends on `APPLICATION_ID` and `ENTITY_CODE`. For every entity in
+`XLA_ENTITY_ID_MAPPINGS` the driver takes the table whose primary key is exactly the entity's transaction columns and
+that the entity's reporting views (`XLA_EVENT_CLASS_ATTRS`) read: `AP_INVOICES` gives `AP_INVOICES_ALL` (not
+`AP_HISTORY_INVOICES_ALL`), `AP_PAYMENTS` `AP_CHECKS_ALL`, Receivables' `TRANSACTIONS` `RA_CUSTOMER_TRX_ALL`. No such table, or
+several, no key. These are named `SLA_<application id>_<table>_<hash>` and hold only for rows of that application and
+entity, so add the filter when you join by one:
+
+```sql
+JOIN xla_transaction_entities te ON te.source_id_int_1 = ai.invoice_id
+ AND te.application_id = 200 AND te.entity_code = 'AP_INVOICES'
+```
+
+The journal entry lines lead back to the distributions they account for: `XLA_DISTRIBUTION_LINKS` refers to
+`AP_INVOICE_DISTRIBUTIONS_ALL`, `AP_PAYMENT_HIST_DISTS`, `CMR_RCV_DISTRIBUTIONS`, `CST_COST_DISTRIBUTION_LINES`,
+`PJC_COST_DIST_LINES_ALL` and others by `SOURCE_DISTRIBUTION_ID_NUM_1`… (each event class names its distribution
+identifiers in `XLA_EVT_CLASS_ACCT_ATTRS`; the driver reads which table column each is from the class's line extract
+view), also with `SLA_` names and only for rows of that application and `SOURCE_DISTRIBUTION_TYPE`. Receivables invoice
+distributions (`RA_CUST_TRX_LINE_GL_DIST_ALL`) come from Oracle's views that join them. Assets, Payroll
+and Cash Management get none.
+One more key of the same name start leads on to the general ledger: `GL_IMPORT_REFERENCES` → `GL_JE_LINES` on
+`JE_HEADER_ID, JE_LINE_NUM`. `XLA_AE_LINES` has no key to `GL_IMPORT_REFERENCES` (neither side has a unique key on the
+columns, and a key on one of the two would join other imports' rows). The driver adds a view of its own for that step,
+`OFJDBC_XLA_GL_LINKS` in schema FUSION: one row per subledger journal line and general ledger line it was transferred to
+(`AE_HEADER_ID, AE_LINE_NUM, APPLICATION_ID, GL_SL_LINK_ID, GL_SL_LINK_TABLE, JE_HEADER_ID, JE_LINE_NUM`, joined on both
+link columns), with keys to `XLA_AE_LINES` and `GL_JE_LINES`, so a diagram goes on from a subledger line to the ledger.
+Query it like any view through the driver (it is sent to Fusion as a `WITH` query; other tools do not know it). A line
+not yet transferred, or from a journal source that does not import references, has no row; in summary transfer several
+lines share one ledger line.
+`XLA_AE_LINES.PARTY_ID` and `PARTY_SITE_ID` are not `HZ_PARTIES`: for `PARTY_TYPE_CODE = 'C'` they are
+`HZ_CUST_ACCOUNTS.CUST_ACCOUNT_ID` and `HZ_CUST_SITE_USES_ALL.SITE_USE_ID`, for `'S'` `POZ_SUPPLIERS.VENDOR_ID` and
+`POZ_SUPPLIER_SITES_ALL_M.VENDOR_SITE_ID`. The driver's views `OFJDBC_XLA_CUSTOMERS` and `OFJDBC_XLA_SUPPLIERS` hold the
+lines of each kind with keys to both sides, so a diagram goes from a journal line to its customer or supplier.
+An identifier a line extract view takes from a temporary table counts as the key of the table an inner join of the
+same branch equates it with (Revenue Management: `VRM_PERF_OBLIGATION_LIN_DISTS`; Receivables invoices:
+`RA_CUST_TRX_LINE_GL_DIST_ALL`). Projects cross-charge (Borrowed and Lent) distributions are matched by item, line and
+type, which no key holds: the driver's view `OFJDBC_PJC_CC_XLA_LINES` links `PJC_CC_DIST_LINES_ALL` to `XLA_AE_LINES`.
+When no table is keyed by all the transaction columns of an entity, the one keyed by a part of them, the first
+included, is its parent (Payroll: `PAY_PAYROLL_REL_ACTIONS`; Assets: `FA_TRX_REFERENCES`, `FA_ADDITIONS_B` for lease
+expense and deferred depreciation). Cash Management external transactions: the driver's view `OFJDBC_CE_XLA_LINES` links
+`CE_ACCT_HISTORY` to `XLA_AE_LINES`. Work orders reach costing through Oracle's `CST_XLA_WORK_ORDERS_V` (keys to
+`CST_WORK_ORDERS` and `WIE_WORK_ORDERS_B`).
+Intercompany transactions (`FUN_TRX_HEADERS`) have keys to the provider's and the receiver's journals (`GL_JE_HEADERS`),
+to the Payables invoice and to the Receivables transaction they created.
+Shipments reach costing through Oracle's `CST_XLA_WSH_DELIVERY_DETAILS_V` (keys to `WSH_DELIVERY_DETAILS` and
+`CST_INV_TRANSACTIONS`), which picks the inventory or trade event path for each line.
+`slaForeignKeys=false` turns them off.
+
 `getImportedKeys`, `getExportedKeys` and `getCrossReference` return these keys next to the declared ones (named
 `INF_<parent>_<hash>`, and `NAM_…` below), so DBeaver's ER diagrams and JOIN completion show them; `inferredForeignKeys=false` in the URL or
 connection properties turns them off. They come from the local cache: the first time the driver lists tables with a cache
