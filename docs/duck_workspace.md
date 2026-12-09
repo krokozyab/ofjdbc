@@ -155,7 +155,8 @@ SELECT * FROM DUCK.big_invoices LIMIT 10;      -- one request: reading stops onc
 
 **Oracle functions.** DUCK queries also understand `NVL(a, b)`, `NVL2(a, b, c)`, `DECODE(e, s1, r1, …[, default])`,
 `ADD_MONTHS(d, n)` and `MONTHS_BETWEEN(d1, d2)`, with Oracle's results — `DECODE` matches NULL with NULL, `ADD_MONTHS`
-keeps the last day of a month the last day, `MONTHS_BETWEEN` counts parts of a month in 31sts — so expressions copied
+keeps the last day of a month the last day, `MONTHS_BETWEEN` counts parts of a month in 31sts, and `NVL`, `NVL2` and
+`DECODE` take an empty text for NULL — so expressions copied
 from Fusion SQL run on DUCK tables as they are:
 
 ```sql
@@ -635,7 +636,11 @@ has a key to `ZX_LINES`. These keys are named `ZX_…`.
 
 `getImportedKeys`, `getExportedKeys` and `getCrossReference` return these keys next to the declared ones (named
 `INF_<parent>_<hash>`, and `NAM_…` below), so DBeaver's ER diagrams and JOIN completion show them; `inferredForeignKeys=false` in the URL or
-connection properties turns them off. They come from the local cache: the first time the driver lists tables with a cache
+connection properties turns them off. DBeaver also follows them from the result of your own SELECT (References panel,
+links in the grid): the driver tells it the table and column of each result column read as it is from a table, also
+through an alias. A column of a join named without its table, or one of `t.*` next to other columns, is placed by the
+table columns the driver has cached, so open such a table once; an expression has no table. A key of two columns needs
+both in the result. They come from the local cache: the first time the driver lists tables with a cache
 that has none from this version (a new installation, a driver update), it builds the index in the background, once; refresh
 the table in DBeaver when it is done. `JOIN KEYS REFRESH` rebuilds it on demand. On the
 dev instance tested: about 1,400 keys between 1,300 pairs of tables, for example `AP_INVOICE_DISTRIBUTIONS_ALL` →

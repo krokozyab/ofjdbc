@@ -66,6 +66,8 @@ This guide provides detailed instructions for setting up the OFJDBC driver in yo
 1.  **Avoid Root Refresh:** Don’t right-click → Refresh on the “Indexes” folder of your connection root. This triggers a massive schema-wide metadata scan.
 2.  **Expand Individually:** Expand the connection, then the **Tables** node, find your target table, and **only then** expand its **Indexes** subnode.
 3.  **Scripting:** If you need a full index list, query `ALL_INDEXES` or `ALL_IND_COLUMNS` via SQL instead of using the UI tree.
+4.  **Links from query results:** in the result of your own SELECT, select a row and open the **References** panel, or Ctrl/Cmd-click a key value, to go to the related rows. It works for columns read as they are from a table, also under an alias; a key of two columns (an invoice line: `INVOICE_ID`, `LINE_NUMBER`) needs both columns in the result.
+5.  **Key settings:** `inferredForeignKeys`, `nameMatchedForeignKeys` and `slaForeignKeys` are listed in **Edit Connection → Driver properties**; set them there instead of in the URL. See [configuration](environment-variables.md).
 
 ## 🔄 Cache Management
 
