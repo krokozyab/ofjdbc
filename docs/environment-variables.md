@@ -39,16 +39,20 @@ The driver reads its settings from four places. There are two kinds of settings,
 | `slaForeignKeys` | `ofjdbc.slaForeignKeys` | `OFJDBC_SLA_FOREIGN_KEYS` | `true` | Also the keys from subledger accounting to the transactions, distributions and general ledger lines (`SLA_…`, the driver's `OFJDBC_XLA_…` views); `false` off, the tax views' `ZX_…` keys stay ([JOIN KEYS](duck_workspace.md#11-join-keys-and-join-paths)) |
 | `profile` | `ofjdbc.profile` | `OFJDBC_PROFILE` | `false` | Page telemetry in the Output panel ([below](#query-profiler-ofjdbc_profile)) |
 | `duckDb` | `ofjdbc.duckDb` | `OFJDBC_DUCK_DB` | `~/.ofjdbc/duck.duckdb` | File of the DUCK workspace; `:memory:` for none |
+| `dateTime` | `ofjdbc.dateTime` | `OFJDBC_DATE_TIME` | `true` | Read Oracle `DATE` columns with their time of day; `false` gives the date alone, as BI Publisher prints it |
 | `duckTransactions` | `ofjdbc.duckTransactions` | `OFJDBC_DUCK_TRANSACTIONS` | `false` | Whether Commit and Rollback apply to DUCK tables ([below](#duck-workspace-ofjdbc_duck_db)) |
 | `history` | `ofjdbc.history` | `OFJDBC_HISTORY` | `false` | Keep the rows of every Fusion query ([below](#query-history-ofjdbc_history)) |
 | `historyMaxRows` | `ofjdbc.historyMaxRows` | `OFJDBC_HISTORY_MAX_ROWS` | `1000000` | Most rows kept in the history |
-| `rest` | `ofjdbc.rest` | `OFJDBC_REST` | `true` | `false` hides the `REST` schema |
-| `restApi` | `ofjdbc.restApi` | `OFJDBC_REST_API` | `fscmRestApi` | REST API family |
+| `rest` | `ofjdbc.rest` | `OFJDBC_REST` | `true` | `false` hides the `REST` schemas |
+| `restApi` | `ofjdbc.restApi` | `OFJDBC_REST_API` | `fscmRestApi` | REST API families: one, a list or `all` |
 | `restVersion` | `ofjdbc.restVersion` | `OFJDBC_REST_VERSION` | `latest` | REST API version |
 | `restMaxRows` | `ofjdbc.restMaxRows` | `OFJDBC_REST_MAX_ROWS` | `50000` | Most rows one statement may read from a REST resource |
 | `restMaxParents` | `ofjdbc.restMaxParents` | `OFJDBC_REST_MAX_PARENTS` | `200` | Most parents a REST child table is read for in one statement |
 | `restMaxRequests` | `ofjdbc.restMaxRequests` | `OFJDBC_REST_MAX_REQUESTS` | `2000` | Most REST requests of one statement for child tables or the keys of a join |
 | `restMaxKeys` | `ofjdbc.restMaxKeys` | `OFJDBC_REST_MAX_KEYS` | `1000` | Most keys of a DUCK table or FUSION subquery a join sends with a REST read |
+| `compareHost` | `ofjdbc.compareHost` | `OFJDBC_COMPARE_HOST` | — | The environment the `OFJDBC.DIFF_` views and `host := '@compare'` compare with: its host, or whole parts of its first label such as `test` (open its connection too) ([DUCK Workspace](duck_workspace.md#15-schema-ofjdbc-ready-made-views)) |
+| `oicInstance` | `ofjdbc.oicInstance` | `OFJDBC_OIC_INSTANCE` | — | The Oracle Integration instance of schema `OIC` (the address from the browser, or the instance URL); wins over `OIC USE` ([OIC Reference](oic.md)) |
+| `oicCompareInstance` | `ofjdbc.oicCompareInstance` | `OFJDBC_OIC_COMPARE_INSTANCE` | — | The instance the OIC `_DIFF` views and `DEPLOYMENT_CHECK` compare with; wins over `OIC USE COMPARE` |
 | `authType` | — | — | password | `BROWSER` for SSO, `OAUTH` for OAuth ([below](#oauth-authentication)) |
 
 A connection property may also be written with the `ofjdbc.` prefix (`ofjdbc.fetchSize`), as DBeaver's driver
@@ -221,8 +225,9 @@ first. An entry holds only the rows actually fetched — check `COMPLETE`. Histo
 
 ## REST schema
 
-`rest=false` hides the `REST` schema; `restApi` and `restVersion` choose the API (`latest` is the newest version
-Fusion reports); `restMaxRows`, `restMaxParents`, `restMaxRequests` and `restMaxKeys` keep a statement from reading too
+`rest=false` hides the `REST` schemas; `restApi` chooses the API families — one (`hcmRestApi`), a list
+(`fscmRestApi,hcmRestApi`: the first is schema `REST`, the others `REST_HCM`, …) or `all` ([API
+families](rest_schema.md#1-basics)) — and `restVersion` the version (`latest` is the newest version Fusion reports); `restMaxRows`, `restMaxParents`, `restMaxRequests` and `restMaxKeys` keep a statement from reading too
 much (table [above](#connection-settings)). What each limit does and the messages you get: [REST Schema
 Reference](rest_schema.md#7-settings).
 

@@ -13,9 +13,10 @@
 
 <p align="center">
   <a href="#-quick-start">Quick Start</a> · 
-  <a href="#three-schemas-fusion-rest-duck">Schemas</a> · 
+  <a href="#schemas-fusion-rest-duck-ofjdbc-oic">Schemas</a> · 
   <a href="#duck-workspace-datasets-refresh-history">DUCK Workspace</a> · 
   <a href="#rest-schema-browse-and-query-fusion-rest-resources">REST</a> · 
+  <a href="#ready-made-views-schemas-ofjdbc-and-oic">OIC</a> · 
   <a href="#-documentation">Docs</a>
 </p>
 
@@ -48,6 +49,7 @@ Oracle Fusion Cloud doesn't allow direct database connections. Developers and co
 - **Keys and ER diagrams** — primary keys from Fusion's own key catalog and foreign keys inferred from Oracle's views, so DBeaver draws ER diagrams and suggests JOIN conditions.
 - **Exports** — whatever your client offers (DBeaver: CSV, Excel, JSON, Parquet, …), and `#d COPY` straight to Parquet or CSV.
 - **Pipelines and code** — any JVM job (Airflow, NiFi, Talend, your own Java/Kotlin) runs the same SQL.
+- **Ready-made views** — failed and hanging scheduled processes, approvals, setup checks, environment comparisons, and Oracle Integration monitoring as views in DBeaver's tree.
 - **AI** — the [ofrag](https://github.com/krokozyab/ofrag) MCP server lets Claude, OpenAI or Gemini query Fusion through it.
 
 ## 🚀 Quick Start
@@ -94,15 +96,17 @@ Run `CHECK SETUP` in the SQL editor. It answers with one row per step — the dr
 👉 [**Full Setup Guide with Screenshots**](docs/setup_guide.md)  
 🔐 [**SSO Browser Authentication**](docs/sso_authentication.md)
 
-## Three Schemas: FUSION, REST, DUCK
+## Schemas: FUSION, REST, DUCK, OFJDBC, OIC
 
 | Schema | What it gives you | SQL |
 |---|---|---|
 | `FUSION` | Live Fusion tables and views through BI Publisher | Oracle SQL |
 | `REST` | Fusion REST resources presented as tables (Financials and SCM by default; HCM, CRM in `REST_HCM`, `REST_CRM` on request) | DuckDB SQL; supported filters are sent to REST |
 | `DUCK` | Local tables, saved results and file analysis | DuckDB SQL |
+| `OFJDBC` | The driver's ready-made views: scheduled processes, approvals, setup checks, environment comparison ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
+| `OIC` | Oracle Integration monitoring as views, shown once an instance is named ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
 
-> Fusion and REST are read-only. DUCK tables are local and writable.
+> Fusion, REST, OFJDBC and OIC are read-only. DUCK tables are local and writable.
 > Unqualified table names go to Fusion, regardless of the schema selected in DBeaver.
 
 `FUSION.AP_INVOICES_ALL` and `REST.invoices` are different interfaces to the same application: column names, the set of rows and fields you get, and what your roles let you read can differ.
@@ -416,6 +420,38 @@ URL parameter, connection property `ofjdbc.<name>`, `-Dofjdbc.<name>` or environ
 
 REST uses the connection's own sign-in; which resources a user may read is decided by their Fusion roles. A resource can show its description and still refuse its rows (`403`) — the message then says that a role is missing.
 
+## Ready-Made Views: Schemas OFJDBC and OIC
+
+**`OFJDBC` — the driver's tools as views.** Open them in DBeaver's navigator like any table, filter them with `WHERE`, join them with your data. Nothing to install, no SQL needed:
+
+| Area | Views |
+|---|---|
+| Scheduled processes | `ESS_REQUESTS`, `ESS_ERRORS`, `ESS_RUNNING`, `ESS_LONG_RUNNING`, `ESS_WAITING`, `ESS_STATISTICS`, `IMPORT_ERRORS` |
+| Setup | `FEATURES`, `BUSINESS_EVENTS`, `ENDPOINTS`, `FLEXFIELD_DEPLOYMENT`, `ACCOUNTING_PERIODS`, `LOCKED_USERS`, `APPROVAL_TASKS`, `APPROVAL_ERRORS` |
+| What needs a look now | `HEALTH_CHECK`: failed and hanging requests, overdue waiting ones, approval errors, flexfields not deployed, closed periods — one row per check |
+| Two environments | `DIFF_FEATURES`, `DIFF_BUSINESS_EVENTS`, `DIFF_FLEXFIELDS`, `DIFF_ENDPOINTS` against the environment the setting `compareHost` names |
+| The driver itself | `DRIVER_SETTINGS`, `CACHE_STATUS`, `FOREIGN_KEYS`, `JOIN_KEYS`, `COMMANDS`, `CONNECTIONS` |
+
+Every view and what it reads: [Schema OFJDBC](docs/duck_workspace.md#15-schema-ofjdbc-ready-made-views).
+
+**`OIC` — Oracle Integration monitoring.** Copy the Oracle Integration address from your browser and run `OIC USE '<address>'` once. Schema `OIC` then shows the instance of your Fusion environment as views. The first query opens the OIC sign-in, which is reused after that. The driver only reads; nothing in OIC is changed.
+
+| I want to… | Use |
+|---|---|
+| See what is wrong right now | `OIC.OVERVIEW`, `HEALTH`, `ERRORS`, `ERROR_GROUPS`, `INCIDENTS`, `SCHEDULE_HEALTH`, `SILENT_FAILURES` |
+| See where one run failed, step by step | `OIC STEPS '<instance id>'` — every action with its type, name, loop iteration, time and error; message data only `WITH PAYLOAD` |
+| Follow a run's chain of parents and children | `OIC TRACE '<instance id>'` |
+| Find a document in any integration | `OIC FIND 'INV-001'`, `OIC DOCUMENT 'INV-001'`, `RECOVERY` |
+| Compare two instances after a deployment | `OIC USE COMPARE '<address>'`, then `DEPLOYMENT_CHECK` and the `_DIFF` views |
+| See what a release changed | `OIC SNAPSHOT 'before'`, later `OIC CHANGES SINCE 'before'` |
+
+```sql
+SELECT step_no, action_type, action_name, iteration, error_message
+FROM oic_steps('<instance id>') WHERE is_error;
+```
+
+Every view, command and limit: [**OIC Reference**](docs/oic.md).
+
 ## 🌐 Ecosystem
 
 Two ways into the same data: a JDBC driver for the JVM world, and an Oracle Net endpoint for everything that speaks to an Oracle database.
@@ -459,11 +495,13 @@ Two ways into the same data: a JDBC driver for the JVM world, and an Oracle Net 
 
 **Cross-environment comparison** — Connect to DEV, SIT, UAT, PROD from the same DBeaver workspace, or import each into the shared `DUCK` workspace and diff them in a single query.
 
+**Integration support** — See which Oracle Integration flows failed, where a run broke step by step, and whether the document reached Fusion — in the same SQL editor as the Fusion data ([OIC Reference](docs/oic.md)).
+
 **Integration development** — Use programmatically in Kotlin/Java to validate data during OIC integration development, reconcile source-to-target, or generate test datasets.
 
 ## ⚠️ Limitations
 
-- **Read-only** — Oracle Fusion is queried with `SELECT` only (the BI layer permits no writes, and the driver never writes through REST); writing is possible only in the local `DUCK` schema.
+- **Read-only** — Oracle Fusion is queried with `SELECT` only (the BI layer permits no writes, and the driver never writes through REST); Oracle Integration is only read; writing is possible only in the local `DUCK` schema.
 - **Performance** — SOAP and REST transports add overhead compared to native DB access. Automatic pagination helps, but very large exports take time.
 - **Long queries** — The driver waits 120 seconds for BI Publisher's answer (`OFJDBC_HTTP_READ_TIMEOUT`). A query not answered in time is stopped with advice on making it faster and is not sent again, since it may still be running in Fusion.
 - **SQL length** — With `DM_ARB` the query may be at most 32,767 bytes (UTF-8) as sent, up to about 375 KB with `DM_ARB2_V3` — comments are stripped, but the added pagination clause and secured-view names count. Longer queries are rejected before sending with a clear error (SQLState `54000`).
@@ -476,10 +514,11 @@ Two ways into the same data: a JDBC driver for the JVM world, and an Oracle Net 
 | [Setup Guide](docs/setup_guide.md) | Step-by-step installation with DBeaver screenshots |
 | [SSO Authentication](docs/sso_authentication.md) | Browser-based SSO with MFA support |
 | [Secured Views Mappings](docs/hr_secured_views.md) | HCM secured view reference |
-| [DUCK Workspace Reference](docs/duck_workspace.md) | Datasets and `REFRESH`, `DECODE`, snapshots and `DIFF`, `HISTORY`, key pushdown, `JOIN KEYS` paths, transactions, DuckDB 2.0 upgrade, messages |
+| [DUCK Workspace Reference](docs/duck_workspace.md) | Datasets and `REFRESH`, `DECODE`, snapshots and `DIFF`, `HISTORY`, key pushdown, `JOIN KEYS` paths, transactions, DuckDB 2.0 upgrade, messages, schema `OFJDBC` |
 | [REST Schema Reference](docs/rest_schema.md) | Queries and what makes them faster, child resources, finders, imports and `REFRESH`, commands, settings, messages |
+| [OIC Reference](docs/oic.md) | Oracle Integration monitoring: setup, the views of schema `OIC`, run chains and steps, documents, comparing instances, snapshots, limits |
 | [Troubleshooting and Configuration Commands](docs/support_commands.md) | Import errors, process logs and timelines, audit history, approval tasks, configuration checks |
-| [Environment Variables](docs/environment-variables.md) | Configuration options, OAuth, DUCK workspace, REST, query history, query profiler |
+| [Environment Variables](docs/environment-variables.md) | Configuration options, OAuth, DUCK workspace, REST, environment comparison, OIC, query history, query profiler |
 | [Programmatic Examples](programmatically_examples/) | Java/Kotlin code samples |
 
 ## 📚 Articles & Tutorials

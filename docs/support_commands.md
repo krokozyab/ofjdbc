@@ -190,6 +190,10 @@ Every command is a table function, so a DuckDB query can filter, aggregate and j
 [Comparing environments](duck_workspace.md#3-mixed-queries-and-the-next-result-page)). A statement calling one in `FROM`
 runs in DuckDB without `#d`.
 
+Ready-made views over these functions — `ESS_ERRORS`, `ESS_RUNNING`, `APPROVAL_TASKS`, `HEALTH_CHECK`, the `DIFF_`
+views and more — are in schema `OFJDBC`: [Schema OFJDBC](duck_workspace.md#15-schema-ofjdbc-ready-made-views). Oracle
+Integration has its own schema `OIC`: [OIC Reference](oic.md).
+
 | Function | Command |
 |---|---|
 | `import_errors([request_id := n] [, interface := 'AP'] [, batch := '…'])` | `IMPORT ERRORS` |
@@ -198,7 +202,7 @@ runs in DuckDB without `#d`.
 | `audit_history('table or object' [, days := n] [, from_date := '…'] [, to_date := '…'] [, login := '…'] [, product := '…'])` | `AUDIT` |
 | `audit_objects([pattern := '…'])` | `AUDIT OBJECTS` |
 | `approval_tasks([state := '…'] [, keyword := '…'] [, since := '…'] [, last := n] [, assignees := true])`, `approval_task(n)` | `APPROVAL TASKS`, `APPROVAL TASK` |
-| `features(…)`, `business_events(…)`, `endpoints(…)`, `flexfield_deployment(…)` — each `[pattern := '…'] [, all := true]` | the configuration checks |
+| `features(…)`, `business_events(…)`, `endpoints(…)`, `flexfield_deployment(…)` — each `[pattern := '…'] [, "all" := true]` | the configuration checks |
 
 ```sql
 -- the errors of an import, grouped

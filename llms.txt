@@ -15,14 +15,15 @@ OFJDBC wraps this SOAP mechanism in a standard JDBC driver. Any tool that speaks
 - **Open source** (MIT license)
 - **No Oracle Client needed** — pure HTTP/SOAP, no OCI, no Instant Client
 - **DBeaver & DataGrip compatible** — schema browser, autocomplete, data export all work
-- **Three auth modes** — Basic (user/password), Bearer (JWT), Browser SSO (Chrome CDP with MFA)
+- **Auth modes** — Basic (user/password), Bearer (JWT), Browser SSO (Chrome CDP with MFA), OAuth 2.0 client credentials for headless jobs
 - **Automatic pagination** — injects OFFSET/FETCH, async prefetch of next page
 - **Local metadata cache** — DuckDB at `~/.ofjdbc/metadata.db`, persists across sessions; `CLEAR METADATA CACHE` empties it
 - **Keys for ER diagrams** — primary keys from FND_PRIMARY_KEYS, foreign keys inferred from Oracle's view joins (`INF_…`) and from column names within a module (`NAM_…`), on by default
-- **SQL validation** — 49 validators + Oracle error enhancer with line/column/caret output
+- **Error hints** — `ORA-00942` / `ORA-00904` name the close table or column from the local cache
 - **Circuit breaker & retry** — exponential backoff with jitter, fast-fail on service outage
 - **HR secured views** — auto-substitutes HR base tables with row-level security views
-- **Dual data model** — XML (default, TagSoup lenient parser) or JSON response format
+- **Two data models** — `DM_ARB2_V3` (JSON rows, used when present: faster, queries up to ~375 KB) and `DM_ARB` (dbms_xmlgen XML, streamed)
+- **Five schemas** — `FUSION` (Oracle SQL through BI Publisher), `REST` (Fusion REST resources as tables), `DUCK` (embedded DuckDB 2.0 workspace: imports, live views, mixed Fusion/REST/local queries, REFRESH, snapshots, DIFF), `OFJDBC` (ready-made views: ESS, approvals, setup checks, environment diffs, HEALTH_CHECK), `OIC` (Oracle Integration monitoring, read-only)
 
 ## How It Works
 
@@ -42,7 +43,8 @@ The driver deploys a lightweight `.xdo` report template on BI Publisher that pas
 - **Reports**: upload all four of `otbireport/` to one catalog folder — `DM_ARB.xdmz`, `DM_ARB2_V3.xdmz`, `RP_ARB.xdoz`, `RP_ARB2_V3.xdoz` (`DM_ARB2_V3` is the faster model, used when found, queries up to ~375 KB)
 - **Driver commands**: `HELP [word]` lists them all with examples; `CHECK SETUP` checks driver JAR, login, reports and a test query
 - **Troubleshooting commands**: `IMPORT ERRORS id`, `ESS LOG id`, `TIMELINE ESS id`, `AUDIT table`, `APPROVAL TASKS`, `FEATURES`, `BUSINESS EVENTS`, `ENDPOINTS`, `FLEXFIELD DEPLOYMENT` — also as DUCK table functions (`import_errors(…)`, `ess_log(id)`, …); reference `docs/support_commands.md`
-- **Response handling**: HTTP response → gzip decompress → DOM parse SOAP → extract `<reportBytes>` → Base64 decode → TagSoup XML parse
+- **Oracle Integration (OIC)**: `OIC USE '<address from the browser>'` once, then schema `OIC` (OVERVIEW, HEALTH, ERRORS, ERROR_GROUPS, INCIDENTS, RECOVERY, SCHEDULES, CONNECTIONS, DEPLOYMENT_CHECK, `_DIFF` views) and commands `OIC TRACE id`, `OIC STEPS id [WITH PAYLOAD]` (a run's steps from the activity stream), `OIC FIND 'doc'`, `OIC DOCUMENT 'doc'`, `OIC SNAPSHOT`/`OIC CHANGES SINCE`; browser sign-in, GET only; reference `docs/oic.md`
+- **Response handling**: HTTP response streamed → gzip → `<reportBytes>` → Base64 → UTF-8 → row reader (dbms_xmlgen XML or JSON objects), no full copy in memory
 - **Pagination**: client-side `OFFSET n ROWS FETCH NEXT m ROWS ONLY` injection
 - **Metadata**: two-tier cache (local DuckDB + remote Oracle data dictionary views)
 
@@ -51,7 +53,7 @@ The driver deploys a lightweight `.xdo` report template on BI Publisher that pas
 - **Repository**: https://github.com/krokozyab/ofjdbc
 - **Documentation**: https://github.com/krokozyab/ofjdbc/tree/master/docs
 - **Issues**: https://github.com/krokozyab/ofjdbc/issues
-- **Detailed LLM reference**: see `llms-full.txt` in this repository
+- **Detailed LLM reference**: see `llm-full.txt` in this repository
 
 ## Related Projects
 

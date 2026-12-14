@@ -24,6 +24,7 @@ result sets, so the client can sort, filter and export them. Nothing needs an ex
 12. [DuckDB 2.0 and your existing files](#12-duckdb-20-and-your-existing-files)
 13. [Command summary](#13-command-summary)
 14. [Messages and what to do](#14-messages-and-what-to-do)
+15. [Schema OFJDBC: ready-made views](#15-schema-ofjdbc-ready-made-views)
 
 ---
 
@@ -172,7 +173,7 @@ of a Fusion query (as text — cast or import for types), and the driver command
 `import_errors([request_id := n] [, interface := 'AP'|'GL'|'PO'|…] [, batch := '…'])`,
 `audit_history('table or object' [, days := n] [, from_date := 'yyyy-mm-dd'] [, to_date := '…'] [, login := '…'])`,
 `audit_objects([pattern := '…'])`, `approval_tasks([state := '…'] [, keyword := '…'] [, since := 'yyyy-mm-dd'] [, last := n] [, assignees := true])`,
-`approval_task(number)`, `features([pattern := '…'] [, all := true])`, `business_events(…)`, `endpoints(…)`,
+`approval_task(number)`, `features([pattern := '…'] [, "all" := true])`, `business_events(…)`, `endpoints(…)`,
 `flexfield_deployment(…)` (the same `pattern` and `all`), `find_fusion_table('…')`, `find_fusion_column('…')`,
 `join_keys('table' [, other := 'table'])`, `describe_flexfield('table or code' [, context := '…'])`,
 `explain_fusion_view('view')`. A statement calling one of them in `FROM` runs in DuckDB without `#d`:
@@ -682,6 +683,7 @@ The driver embeds DuckDB 2.0, whose files use a newer storage format.
 | `JOIN KEYS A [B]`, `JOIN KEYS REFRESH` | how tables join, paths | 11 |
 | `NVL`, `NVL2`, `DECODE`, `ADD_MONTHS`, `MONTHS_BETWEEN` in DUCK queries | Oracle functions for expressions copied from Fusion SQL | 3 |
 | `… FROM import_errors(…)`, `ess_log(id)`, `audit_history('table')`, `approval_tasks()`, `features()` … | troubleshooting and configuration commands as tables | [reference](support_commands.md#7-the-commands-as-tables-in-duck-queries) |
+| `SELECT * FROM OFJDBC.ESS_ERRORS` and the other views of schema OFJDBC | ready-made views, no SQL needed | 15 |
 
 Settings: `?duckDb=`, `?history=`, `?historyMaxRows=`, `?nextPageCacheSeconds=` — see
 [Environment Variables](environment-variables.md).
@@ -705,3 +707,75 @@ Settings: `?duckDb=`, `?history=`, `?historyMaxRows=`, `?nextPageCacheSeconds=` 
 | `reused N part(s) fetched from Fusion by the previous run` | Not an error: the next result page reused the earlier fetch. |
 | `The DUCK workspace … was written by a different DuckDB version …` | Section 12: the old file was moved aside, a new workspace created. |
 | `DUCK workspace … is unavailable (it may be open in another program)` | Another process holds the file. Close it, or use `?duckDb=<other file>`. |
+| `Schema OFJDBC holds the driver's views and cannot be changed` | Section 15: create your own view or table in DUCK, e.g. `CREATE VIEW DUCK.x AS SELECT * FROM OFJDBC.ESS_ERRORS WHERE …`. |
+
+## 15. Schema OFJDBC: ready-made views
+
+Next to `FUSION`, `DUCK` and `REST` the navigator shows schema `OFJDBC` with the driver's own views. They are there
+after you connect, nothing to install: open one, and the Data tab gives you DBeaver's filters, sorting, grouping and
+export without writing SQL.
+
+| View | What it shows |
+|---|---|
+| `ESS_REQUESTS` | the latest 500 scheduled process requests |
+| `ESS_ERRORS` | those of the latest 500 that ended in error or with a warning |
+| `APPROVAL_TASKS` | assigned approval tasks, the latest 500, with the days each has waited |
+| `FEATURES` | enabled opt-in features |
+| `ORG_STRUCTURE` | business units with their ledger and legal entity |
+| `BUSINESS_EVENTS` | enabled ERP business events |
+| `AUDIT_OBJECTS` | audited business objects with their tables |
+| `FLEXFIELD_DEPLOYMENT` | flexfields not deployed, with the error |
+| `ESS_RUNNING` | requests running, cancelling or paused now, with the minutes so far and the usual minutes of the job (median of its successful runs of 30 days) |
+| `ESS_LONG_RUNNING` | those taking over three times their usual time: maybe hanging |
+| `ESS_WAITING` | requests waiting, ready, blocked, on hold or pending validation, with the minutes past their requested start — schedules left running after a refresh from production |
+| `ACCOUNTING_PERIODS` | period statuses per ledger in GL, AP, AR, Projects and Revenue Management, two months back to one ahead |
+| `LOCKED_USERS` | user accounts suspended or inactive, integration users too |
+| `HEALTH_CHECK` | what needs a look now: one row per check (failed and hanging requests, overdue waiting ones, approval errors, flexfields not deployed, closed GL periods of today, new suspensions, the join key index) with the view that shows the rows; a check that cannot run says `UNKNOWN` and why, never 0. Takes about ten seconds |
+| `IMPORT_ERRORS` | rows the imports rejected that are still in the 17 interface tables; reads every interface, so it takes a while |
+| `DIFF_FEATURES`, `DIFF_BUSINESS_EVENTS`, `DIFF_FLEXFIELDS`, `DIFF_ENDPOINTS` | this environment against the one `compareHost` names (below) |
+| `ENDPOINTS` | topology endpoints set — after a refresh from production, check that none points there |
+| `APPROVAL_ERRORS` | approval tasks in error or alerted, the latest 500 of each |
+| `ESS_STATISTICS` | per process among the latest 1000 requests: runs, failures and their share, average and longest time, the last failed request |
+| `COMMANDS` | the driver's commands with an example each (as `HELP`) |
+| `DATASETS` | the tables of schema DUCK with their origin (as `DUCK TABLES`) |
+| `FOREIGN_KEYS` | the foreign keys the driver gives DBeaver, one row per key: read from Fusion (`FUSION`) or its own — `VIEW JOINS`, `NAME MATCH`, `SLA` (`CONDITIONAL` = `Y`: holds only for rows of its application and entity) and `TAX` |
+| `JOIN_KEYS` | the join conditions learned from Oracle's view definitions (as `JOIN KEYS`) |
+| `VIEW_DEPENDENCIES` | the tables and views each Oracle view reads — `WHERE object_name = 'AP_INVOICES_ALL'` finds views with ready-made logic over a table; filled when the join key index is built |
+| `CACHE_STATUS` | what the metadata cache holds, and whether the join key index is current |
+| `CONNECTIONS` | the open connections of your client — the hosts `host := '…'` can read; no passwords or tokens |
+| `SNAPSHOTS` | snapshots of DUCK tables, newest first |
+| `HISTORY` | Fusion queries kept with `?history=true` |
+| `SECURED_VIEWS` | HR tables the driver reads through their secured view |
+| `DRIVER_VIEWS` | the views the driver adds to schema FUSION, with their SQL |
+| `DRIVER_SETTINGS` | the settings of this connection and where each comes from: `URL`, `PROPERTY` (Driver properties), `SYSTEM`, `ENVIRONMENT` or `DEFAULT` |
+
+```sql
+SELECT * FROM OFJDBC.ESS_ERRORS WHERE job_name LIKE 'Import%';
+SELECT state, count(*) FROM OFJDBC.ESS_REQUESTS GROUP BY state;
+CREATE TABLE DUCK.tasks_monday AS SELECT * FROM OFJDBC.APPROVAL_TASKS;   -- keep what you saw
+```
+
+- **The limits are in the views.** A view reads its rows from Fusion each time you open it, and a filter you add is
+  applied to what came back: `ESS_REQUESTS` filtered by job looks only at the latest 500 requests. For more, call the
+  function behind it with your own arguments: `SELECT * FROM ess_requests(job := 'ImportPayables%', last := 5000)`.
+  Each view's comment names its function.
+- **Comparing environments.** The `DIFF_` views compare this environment with the one the connection setting
+  `compareHost` names (Driver properties, or `?compareHost=test` in the URL; the host or whole parts of its first label,
+  as `host :=` takes them). Open that environment's connection too. `DIFF_FEATURES`, `DIFF_BUSINESS_EVENTS` and
+  `DIFF_FLEXFIELDS` show only what differs: each compared column `_HERE` and `_THERE`, and `STATUS` `DIFFERENT`,
+  `ONLY HERE` or `ONLY THERE`. `DIFF_ENDPOINTS` shows every endpoint, `SAME` when both environments use one address —
+  after a refresh from production, check those. In your own queries `host := '@compare'` reads that environment too. A `compareHost` naming
+  this environment is refused, and so is a host with open connections of several users: which user reads changes the rows.
+- **Oracle Integration.** Schema `OIC` shows the Oracle Integration instance of the Fusion environment as views
+  (health, errors, incidents, schedules, connections, the chain and the steps of one run, environment comparison). Name
+  it once with `OIC USE '<address from the browser>'`. Everything about it is in the [OIC Reference](oic.md).
+- **Several environments.** A view reads the environment of the connection you query it from: the same
+  `OFJDBC.ESS_REQUESTS` shows DEV in the DEV connection and TEST in the TEST one.
+- **Nothing is asked of Fusion** to list the views or their columns; only opening the data reads Fusion. The views
+  from `COMMANDS` on never read Fusion. `FOREIGN_KEYS`, `JOIN_KEYS` and `CACHE_STATUS` show the metadata cache, which all
+  your environments share.
+- **Read-only.** The views come with the driver and are made again each time the workspace opens, so a new driver
+  version brings its own. They are not stored in your workspace file. Create your own views and tables in `DUCK`;
+  changing an object in `OFJDBC` is refused.
+- **The functions in the navigator.** `DUCK` → Functions lists the driver's table functions with their parameters,
+  result columns and an example each, and Oracle's `NVL`, `NVL2`, `DECODE`, `ADD_MONTHS`, `MONTHS_BETWEEN`. A call may name the schema: `SELECT * FROM DUCK.ess_requests()` works too.
