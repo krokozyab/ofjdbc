@@ -162,7 +162,7 @@
   <table>
     <thead><tr><th>If your stack is…</th><th>Use</th><th>Maturity</th><th>What it gives you</th></tr></thead>
     <tbody>
-      <tr><td>DBeaver, SQL Developer, DataGrip, JVM code, Airflow</td><td class="pick c-ofjdbc">OFJDBC</td><td class="pick">Established</td><td>SQL Developer experience for Oracle Fusion Cloud</td></tr>
+      <tr><td>DBeaver, SQL Developer, DataGrip, JVM code, Airflow</td><td class="pick c-ofjdbc">OFJDBC</td><td class="pick">Established</td><td>Query Fusion, investigate errors, compare environments, trace Oracle Integration runs.</td></tr>
       <tr><td>Fusion is not the only source — EBS, another database, Parquet or CSV in the same question</td><td class="pick c-ofquack">ofquack</td><td class="pick">New</td><td>All of them open at once, so a reconciliation is one statement.</td></tr>
       <tr><td>Claude, Gemini, any MCP host</td><td class="pick c-ofrag">ofrag</td><td class="pick">Active</td><td>Semantic search over the schema, SQL validated before it runs.</td></tr>
       <tr><td>SQLcl, python-oracledb, another Oracle database — or Toad / PL/SQL Developer</td><td class="pick c-tns">Oracle Fusion TNS Proxy</td><td class="pick">New</td><td>A real Oracle listener on <code>1521</code> — including <code>dblink</code> from EBS. Toad and PL/SQL Developer take the same Oracle-client path, not yet tested.</td></tr>
@@ -178,11 +178,11 @@
     <div class="card">
       <div class="top c-ofjdbc"><span class="tag">JDBC · JVM</span><span class="tag">Established</span></div>
       <h3 class="c-ofjdbc">OFJDBC</h3>
-      <div class="sub">The one most people start with</div>
-      <p>A read-only JDBC driver that turns your SQL into BI Publisher calls. Drop the JAR into DBeaver and you get autocomplete, syntax highlighting and a result grid against Fusion; drop it into Airflow or any JVM service and you have a data pipeline without a new integration.</p>
+      <div class="sub">SQL, support checks and integration monitoring</div>
+      <p>Query Oracle Fusion from DBeaver or any JDBC client, with autocomplete and ER diagrams. Investigate failed imports and processes, compare environments and trace Oracle Integration runs with ready-made views. A local DuckDB workspace keeps results, joins them and exports files; in Airflow or any JVM service it is a data pipeline without a new integration.</p>
       <div class="facts">
         <span>Clients</span><span>DBeaver · SQL Developer · DataGrip · Airflow · Java / Kotlin / Scala</span>
-        <span>Access</span><span>Read-only SQL</span>
+        <span>Access</span><span>Read-only in Fusion and OIC</span>
         <span>Source</span><span>Open source · MIT · on GitHub</span>
       </div>
       <a class="go c-ofjdbc" href="https://github.com/krokozyab/ofjdbc" target="_blank" rel="noopener noreferrer" data-conv="ofjdbc-card">GitHub →</a>
@@ -276,7 +276,7 @@
   <div class="notes">
     <div class="note">
       <h4>One-time tenant setup</h4>
-      <p>A BI Publisher developer uploads two report files — <code>DM_ARB.xdmz</code> and <code>RP_ARB.xdoz</code>, both in the <a href="https://github.com/krokozyab/ofjdbc/tree/master/otbireport" target="_blank" rel="noopener noreferrer" style="border-bottom:1px solid currentColor;text-decoration:none">ofjdbc repository</a> — into a folder you control, typically <code>/Custom/Financials/</code>. Every tool reuses that same report; nothing else is installed in Fusion. If you already run OFJDBC, this step is done.</p>
+      <p>A BI Publisher developer uploads two report files — <code>DM_ARB.xdmz</code> and <code>RP_ARB.xdoz</code> (for OFJDBC also the faster pair <code>DM_ARB2_V3.xdmz</code> and <code>RP_ARB2_V3.xdoz</code>; see the <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/setup_guide.md" target="_blank" rel="noopener noreferrer" style="border-bottom:1px solid currentColor;text-decoration:none">setup guide</a>), all in the <a href="https://github.com/krokozyab/ofjdbc/tree/master/otbireport" target="_blank" rel="noopener noreferrer" style="border-bottom:1px solid currentColor;text-decoration:none">ofjdbc repository</a> — into a folder you control, typically <code>/Custom/Financials/</code>. Every tool reuses that same report; nothing else is installed in Fusion. If you already run OFJDBC, this step is done.</p>
     </div>
     <div class="note">
       <h4>Your credentials, your session</h4>

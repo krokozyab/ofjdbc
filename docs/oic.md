@@ -1,8 +1,19 @@
 # Oracle Integration (OIC) Reference
 
-The driver can read the Oracle Integration instance that belongs to your Fusion environment and show it as SQL: integrations, runs, errors, schedules, connections, and the steps of one run. Everything is a plain query or command in the same connection you use for Fusion. Results are ordinary result sets that you can filter, join with Fusion data, keep in `DUCK` or export.
+Monitor Oracle Integration from your Fusion connection in DBeaver: investigate failed runs, follow a document across integrations and compare instances after a deployment.
 
-**Read-only.** The driver only reads monitoring and design-time data. It never resubmits, aborts, activates or changes anything in OIC.
+- **What needs attention?** Open `OIC.OVERVIEW`.
+- **Where did a run fail?** Run `OIC STEPS '<instance id>'`.
+- **What happened to a document?** Run `OIC DOCUMENT 'INV-001'`.
+- **What changed after a deployment?** Open `OIC.DEPLOYMENT_CHECK`.
+
+```text
+I have a document number            I have a run id
+  ├── OIC FIND      its runs          ├── OIC TRACE   its parent and child runs
+  └── OIC DOCUMENT  their chains      └── OIC STEPS   the actions inside it
+```
+
+Results are ordinary result sets: filter them, join them with Fusion data, keep them in `DUCK`. **Read-only:** the driver never resubmits, aborts, activates or changes anything in OIC.
 
 ## Contents
 
@@ -157,14 +168,14 @@ ORDER BY duration_ms DESC;
 | `ERROR_DETAILS`, `PAYLOAD`, `PAYLOAD_HEADERS` | Empty unless asked for (below) |
 | `TRACING_LEVEL`, `DATA_COMPLETE` | The run's tracing level, and whether the whole stream was read |
 
-**Message data only when you ask.** OIC records message data in the activity stream: a mapper's input at Debug tracing, and the request of a failed call even at Production tracing. The driver leaves this data out by default. To see it, ask explicitly:
+**What the result may contain.** Action names, times and error messages — an error message may hold business data. OIC also records message data (a mapper's input at Debug tracing, the request of a failed call even at Production); the driver leaves it out unless you ask:
 
 ```sql
 OIC STEPS '<instance id>' WITH PAYLOAD;
 SELECT step_no, action_name, error_details, payload FROM oic_steps('<instance id>', payload := true) WHERE is_error;
 ```
 
-- A warning then says that the result holds message data. Treat it as you would the data itself.
+- A warning then says that the result holds message data. Review it before saving, exporting or sharing.
 - Headers whose names suggest credentials (authorization, cookie, token, secret, password, API key) are never shown.
 - A value longer than 64 KB is cut, and a warning says so.
 - Steps are read fresh each time and are never cached or logged.
