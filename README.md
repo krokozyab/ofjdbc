@@ -29,6 +29,11 @@ OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on yo
 - **One-time setup.** Upload two data models and two reports to the BI Publisher catalog of each Fusion environment.
 - **Already connected?** In DBeaver open `OFJDBC` → Views → `HEALTH_CHECK`. Each row is one check — failed and hanging processes, approval errors, flexfields not deployed — with the view that shows its rows.
 
+<table align="center"><tr>
+<td align="center"><a href="https://www.youtube.com/watch?v=7HQwmzQriRM"><img src="https://img.youtube.com/vi/7HQwmzQriRM/hqdefault.jpg" width="360" alt="OFJDBC in DBeaver"></a><br><b>▶ OFJDBC in DBeaver</b></td>
+<td align="center"><a href="https://youtu.be/9npf2rTBW-Q"><img src="https://img.youtube.com/vi/9npf2rTBW-Q/hqdefault.jpg" width="360" alt="ER diagrams for Fusion"></a><br><b>▶ ER diagrams for Fusion</b></td>
+</tr></table>
+
 <a name="-key-features"></a>
 <a name="-use-cases"></a>
 
@@ -213,9 +218,7 @@ Financials and Supply Chain by default; HCM and CRM as `REST_HCM`, `REST_CRM` wi
 <a name="-articles--tutorials"></a>
 
 <details>
-<summary><strong>Videos, articles and related tools</strong></summary>
-
-**Videos:** [OFJDBC in DBeaver](https://www.youtube.com/watch?v=7HQwmzQriRM) · [ER diagrams](https://youtu.be/9npf2rTBW-Q)
+<summary><strong>Articles and related tools</strong></summary>
 
 **Articles:**
 - [Analysis of Ad-Hoc SQL Query Tools for Oracle Fusion Cloud](https://www.linkedin.com/pulse/analysis-ad-hoc-sql-query-tools-oracle-fusion-cloud-sergey-rudenko-igaif/)
