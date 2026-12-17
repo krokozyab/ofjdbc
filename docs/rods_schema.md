@@ -14,6 +14,7 @@ The `RODS` schema shows Oracle Fusion's business object views — the ones behin
 2. [Setup](#2-setup)
 3. [Queries](#3-queries)
    - [How SQL becomes BQL and JSON](#how-sql-becomes-bql-and-json)
+   - [See the BQL of your query and use it in Fusion](#see-the-bql-of-your-query-and-use-it-in-fusion)
 4. [With other schemas, imports and REFRESH](#4-with-other-schemas-imports-and-refresh)
 5. [Large results and speed](#5-large-results-and-speed)
 6. [Commands](#6-commands)
@@ -189,6 +190,49 @@ And back, from JSON to rows:
 What BQL does not take (`OR`, `LIKE`, functions, joins, `GROUP BY`, …) is not translated: that part of the query
 runs in DuckDB after the read (section 4). `EXPLAIN RODS` shows the request without sending it, `SHOW LAST BQL` the
 last one sent with Oracle's answer status; both mask values as `***` unless `WITH VALUES`.
+
+### See the BQL of your query and use it in Fusion
+
+Write and try the query in DBeaver, then take the request the driver built and use it where you need it — an Oracle
+Integration flow, a script, Postman:
+
+```sql
+EXPLAIN RODS WITH VALUES
+SELECT journalHeaderId, journalLineNumber, accountedDr, periodName
+FROM RODS.journalLinesExtract
+WHERE accountingDate >= DATE '2026-12-01' AND periodName = 'Dec-26';
+```
+
+Nothing is sent to Oracle. The answer has one row:
+
+| Column | What it holds |
+|---|---|
+| `BQL_SELECT` | the BQL statement alone |
+| `BQL_JSON` | the whole request body, indented — copy this cell |
+| `PAGE_SIZE`, `ROW_LIMIT`, `PAGINATION` | how the driver would page the read |
+| `NOT_READ` | fields of the view left out, with why |
+
+- **`WITH VALUES`** puts your values into `BQL_JSON`; without it they show as `***` (handy for sharing a query
+  without its data, but not runnable).
+- **After a run**, `SHOW LAST BQL WITH VALUES` gives the request actually sent last, with Oracle's HTTP status and its
+  error, if any — the quickest way to see why Oracle refused a query.
+
+**Using the request outside the driver.** `BQL_JSON` is the body of a `POST` to
+`https://<your Fusion host>/api/boss/extraction/extract` with `Content-Type: application/json`. The caller needs an
+OAuth token for the scope `urn:opc:resource:fusion:<pod>:boss/` (the same `<pod>` as `rodsPod`) and a user whose
+roles may read the business object. Before you reuse it:
+
+- **Paging.** The body ends with `FETCH FIRST <page size> ROWS ONLY`. Change it to the rows you want, or page with
+  `OFFSET n ROWS FETCH NEXT m ROWS ONLY` and an `ORDER BY` on the view's key, as the driver does.
+- **Values.** Text and numbers are in `"parameters"` (`s1`, `s2`, … or `p1`, … for `?`): change them there, the BQL
+  stays the same. Dates are written in the BQL as `DATE 'yyyy-mm-dd'`.
+- **Names.** `rodsView`, `rodsRows` and the `…Value` aliases are the driver's own names; Oracle takes any. The
+  keys of the answer are the `return` names — your SQL column names.
+
+**A query DuckDB runs** (a join, `OR`, functions, …): `EXPLAIN RODS` gives one row per RODS read, `ENGINE` =
+`BOSS + DuckDB`. Its `BQL_JSON` holds only what is read from Oracle — the fields used and the conditions BQL takes;
+`DUCKDB_SQL` is the part done on your computer, which BQL cannot do. To do it all in Oracle, rewrite the query into
+the form of section 3 (one view, `AND`-ed conditions) until `ENGINE` says `BOSS`.
 
 ## 4. With other schemas, imports and REFRESH
 
