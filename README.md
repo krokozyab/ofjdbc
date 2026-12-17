@@ -52,7 +52,7 @@ OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on yo
 | Follow an invoice through Oracle Integration | `OIC DOCUMENT 'INV-001'` | [Document history](docs/oic.md#5-one-document) |
 | Find the failed step of an OIC run | `OIC STEPS '<instance id>'` | [Run details](docs/oic.md#4-one-run-chain-and-steps) |
 | Query a REST resource with SQL | `SELECT * FROM REST.invoices WHERE …` | [REST schema](docs/rest_schema.md) |
-| Extract business data the way Oracle recommends, without BI Publisher | `SELECT * FROM RODS.journalLinesExtract WHERE accountingDate >= DATE '2026-12-01'` | [RODS schema](docs/rods_schema.md) |
+| Extract business data the way Oracle recommends, without loading BI Publisher | `SELECT * FROM RODS.journalLinesExtract WHERE accountingDate >= DATE '2026-12-01'` | [RODS schema](docs/rods_schema.md) |
 | Find a table, column, REST resource or RODS view by a word | `SEARCH 'supplier'` | [Driver commands](docs/support_commands.md#8-search-show-status-show-last-query-the-driver-itself) |
 | Check that an export got every row | `SHOW LAST QUERY` | [Driver commands](docs/support_commands.md#8-search-show-status-show-last-query-the-driver-itself) |
 | Keep a local copy and refresh it later | `CREATE TABLE DUCK.x AS SELECT …` | [DUCK workspace](docs/duck_workspace.md) |
@@ -106,7 +106,7 @@ Run `CHECK SETUP` in the SQL editor. It answers with one row per step — the dr
 |---|---|---|
 | `FUSION` | Live Fusion tables and views through BI Publisher | Oracle SQL |
 | `REST` | Fusion REST resources presented as tables (Financials and SCM by default; HCM, CRM in `REST_HCM`, `REST_CRM` on request) | DuckDB SQL; supported filters are sent to REST |
-| `RODS` | Oracle's business object views (Data Extraction) read through Oracle's extraction service, no BI Publisher; experimental, `rods=on` ([below](#rods-schema-oracles-own-data-extraction)) | SQL turned into Oracle's BQL; the rest in DuckDB |
+| `RODS` | Oracle's business object views (Data Extraction) rows read through Oracle's extraction service, not BI Publisher; experimental, `rods=on` ([below](#rods-schema-oracles-own-data-extraction)) | SQL turned into Oracle's BQL; the rest in DuckDB |
 | `DUCK` | Local tables, saved results and file analysis | DuckDB SQL |
 | `OFJDBC` | The driver's ready-made views: scheduled processes, approvals, setup checks, environment comparison ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
 | `OIC` | Oracle Integration monitoring as views, shown once an instance is named ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
@@ -197,7 +197,8 @@ Financials and Supply Chain by default; HCM and CRM as `REST_HCM`, `REST_CRM` wi
 
 Schema `RODS` (experimental) shows Oracle's business object views — the ones behind Fusion's Data Extraction, such as
 `journalLinesExtract` — and reads them through Oracle's extraction service. It is a new Oracle Fusion feature and the
-way Oracle recommends for extracting data, and it puts no load on BI Publisher: no report runs.
+way Oracle recommends for extracting data, and reading rows puts no load on BI Publisher: no report runs (BI Publisher
+is used only to read the catalog of views and fields).
 
 ```sql
 -- jdbc:wsdl://<host>?authType=BROWSER&rods=on&rodsPod=<pod>   (finding <pod>: docs/rods_schema.md#finding-rodspod)
@@ -225,7 +226,7 @@ them and `REFRESH` them. `EXPLAIN RODS` shows the BQL a query sends. Setup, what
 | [SSO Authentication](docs/sso_authentication.md) | Browser-based SSO with MFA support |
 | [DUCK Workspace Reference](docs/duck_workspace.md) | Imports, live views, mixed queries, `REFRESH`, `DECODE`, snapshots and `DIFF`, `HISTORY`, `JOIN KEYS`, schema `OFJDBC` |
 | [REST Schema Reference](docs/rest_schema.md) | Queries and what makes them faster, child resources, finders, imports, settings, messages |
-| [RODS Schema Reference](docs/rods_schema.md) | Oracle's business object views without BI Publisher: setup, SQL and BQL, joins and imports, large results, commands, messages |
+| [RODS Schema Reference](docs/rods_schema.md) | Oracle's business object views read through Oracle's extraction service: setup, SQL and BQL, joins and imports, large results, commands, messages |
 | [OIC Reference](docs/oic.md) | Oracle Integration monitoring: views, run chains and steps, documents, comparing instances, snapshots |
 | [Troubleshooting and Configuration Commands](docs/support_commands.md) | Import errors, process logs and timelines, audit history, approval tasks, configuration checks |
 | [Environment Variables](docs/environment-variables.md) | All settings, OAuth, DUCK, REST, environment comparison, OIC, query profiler |

@@ -25,8 +25,9 @@ The `RODS` schema shows Oracle Fusion's business object views — the ones behin
 - **Oracle's own extraction path.** The rows come from Oracle's extraction service, the way Oracle recommends for
   extracting Fusion data. The views are Oracle's: their fields, types and keys are described by Oracle's own
   business object metadata.
-- **No load on BI Publisher.** A RODS query runs no BI Publisher report. With `rods=only` the connection does not
-  use BI Publisher at all, and no report has to be uploaded to the catalog.
+- **No load on BI Publisher for the rows.** A RODS query runs no BI Publisher report: the rows come from Oracle's
+  extraction service. BI Publisher is used only for the metadata — the catalog of views, fields and keys — which is
+  read once and kept on your computer.
 - **Your roles decide.** What you may read is decided by Oracle on every read, as for Data Extraction: a view you
   can see in the catalog is not proof that your roles let you read its rows.
 - **SQL in front of BQL.** Oracle's service speaks its own query language, BQL. The driver turns your SQL into BQL.
@@ -40,7 +41,7 @@ Add to the connection URL (or DBeaver's Driver properties):
 | Setting | Value |
 |---|---|
 | `authType` | `BROWSER` — RODS reads with the browser login |
-| `rods` | `on` — schema `RODS` beside `FUSION`, `REST` and the others; `only` — `RODS` and the local workspace alone, nothing sent to BI Publisher |
+| `rods` | `on` — schema `RODS` beside `FUSION`, `REST` and the others; `only` — `RODS` and the local workspace alone |
 | `rodsPod` | The pod name of your environment in Oracle's identity domain — see [Finding rodsPod](#finding-rodspod) below |
 
 ```

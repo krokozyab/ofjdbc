@@ -244,7 +244,8 @@ applied. Child resources are tables `root__child` read for the parents named; `R
 
 ### RODS (docs/rods_schema.md) — experimental
 Oracle's business object views (the ones behind Fusion Data Extraction, e.g. journalLinesExtract) read through Oracle's
-extraction service (Business Object Services) with BQL, no BI Publisher report: a new Oracle Fusion feature and Oracle's
+extraction service (Business Object Services) with BQL, no BI Publisher report for the rows (BI Publisher only reads
+the catalog): a new Oracle Fusion feature and Oracle's
 recommended extraction path. Needs authType=BROWSER, `rods=on` (beside the others) or `rods=only`, and `rodsPod`. The
 catalog (views, fields, types, keys) comes from Oracle's business object metadata. A query on one view (fields, *,
 COUNT(*), AND-ed conditions: text = / IN, numbers and dates also < <= > >= BETWEEN IN, ORDER BY, OFFSET/FETCH, ROWNUM)

@@ -23,7 +23,7 @@ OFJDBC wraps this SOAP mechanism in a standard JDBC driver. Any tool that speaks
 - **Circuit breaker & retry** — exponential backoff with jitter, fast-fail on service outage
 - **HR secured views** — auto-substitutes HR base tables with row-level security views
 - **Two data models** — `DM_ARB2_V3` (JSON rows, used when present: faster, queries up to ~375 KB) and `DM_ARB` (dbms_xmlgen XML, streamed)
-- **Six schemas** — `FUSION` (Oracle SQL through BI Publisher), `REST` (Fusion REST resources as tables), `RODS` (experimental: Oracle's business object views of Data Extraction read through Oracle's extraction service with BQL, no BI Publisher; `rods=on`, `rodsPod`; reference `docs/rods_schema.md`), `DUCK` (embedded DuckDB 2.0 workspace: imports, live views, mixed Fusion/REST/local queries, REFRESH, snapshots, DIFF), `OFJDBC` (ready-made views: ESS, approvals, setup checks, environment diffs, HEALTH_CHECK), `OIC` (Oracle Integration monitoring, read-only)
+- **Six schemas** — `FUSION` (Oracle SQL through BI Publisher), `REST` (Fusion REST resources as tables), `RODS` (experimental: Oracle's business object views of Data Extraction rows read through Oracle's extraction service with BQL, not BI Publisher (used only for the catalog); `rods=on`, `rodsPod`; reference `docs/rods_schema.md`), `DUCK` (embedded DuckDB 2.0 workspace: imports, live views, mixed Fusion/REST/local queries, REFRESH, snapshots, DIFF), `OFJDBC` (ready-made views: ESS, approvals, setup checks, environment diffs, HEALTH_CHECK), `OIC` (Oracle Integration monitoring, read-only)
 
 ## How It Works
 
