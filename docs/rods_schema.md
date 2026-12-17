@@ -13,6 +13,7 @@ The `RODS` schema shows Oracle Fusion's business object views — the ones behin
 1. [Why RODS](#1-why-rods)
 2. [Setup](#2-setup)
 3. [Queries](#3-queries)
+   - [How SQL becomes BQL and JSON](#how-sql-becomes-bql-and-json)
 4. [With other schemas, imports and REFRESH](#4-with-other-schemas-imports-and-refresh)
 5. [Large results and speed](#5-large-results-and-speed)
 6. [Commands](#6-commands)
@@ -107,6 +108,87 @@ does not go to Oracle: the query runs in DuckDB (section 4), and the conditions 
   in a query DuckDB runs it is a `TIMESTAMP WITH TIME ZONE`.
 - **`ROWNUM` and `ORDER BY`** together are refused: Oracle numbers rows before it sorts them, so the rows would
   differ. Write `ORDER BY … FETCH FIRST n ROWS ONLY`.
+
+### How SQL becomes BQL and JSON
+
+Each read is one HTTP `POST` to Oracle's extraction endpoint `/api/boss/extraction/extract`, with a JSON body that holds
+the BQL. For this query:
+
+```sql
+SELECT journalHeaderId, journalLineNumber, accountedDr, periodName
+FROM RODS.journalLinesExtract
+WHERE accountingDate >= DATE '2026-12-01' AND periodName = 'Dec-26'
+ORDER BY journalHeaderId, journalLineNumber;
+```
+
+the driver sends (as `EXPLAIN RODS WITH VALUES` shows it):
+
+```json
+{
+  "viewQueries": {
+    "rodsView": {
+      "module": "oraErpCoreAccountingEntries",
+      "businessObject": "JournalLine",
+      "view": "journalLinesExtract",
+      "fieldAliases": {
+        "journalHeaderId": "journalHeaderIdValue",
+        "journalLineNumber": "journalLineNumberValue",
+        "accountedDr": "accountedDrValue",
+        "periodName": "periodNameValue",
+        "accountingDate": "accountingDateValue"
+      }
+    }
+  },
+  "namedSelects": [{
+    "name": "rodsRows",
+    "select": "SELECT t.journalHeaderIdValue, t.journalLineNumberValue, t.accountedDrValue, t.periodNameValue, t.accountingDateValue FROM rodsView t"
+  }],
+  "select": "SELECT u.journalHeaderIdValue AS journalHeaderId, u.journalLineNumberValue AS journalLineNumber, u.accountedDrValue AS accountedDr, u.periodNameValue AS periodName FROM rodsRows u WHERE u.accountingDateValue >= DATE '2026-12-01' AND u.periodNameValue = :s1 ORDER BY u.journalHeaderIdValue, u.journalLineNumberValue FETCH FIRST 5000 ROWS ONLY",
+  "return": [
+    {"name": "journalHeaderId", "type": "int64"},
+    {"name": "journalLineNumber", "type": "int64"},
+    {"name": "accountedDr", "type": "big-decimal"},
+    {"name": "periodName", "type": "string"}
+  ],
+  "parameters": {"s1": "Dec-26"}
+}
+```
+
+Oracle answers with a JSON array, one object per row, keyed by the `return` names:
+
+```json
+[
+  {"journalHeaderId": 300001, "journalLineNumber": 1, "accountedDr": 125.50, "periodName": "Dec-26"},
+  {"journalHeaderId": 300001, "journalLineNumber": 2, "periodName": "Dec-26"}
+]
+```
+
+How each part maps:
+
+| SQL | BQL / JSON |
+|---|---|
+| `FROM RODS.view` | `viewQueries`: the view's module, business object and view name, from the catalog |
+| Every field the query names (in `SELECT`, `WHERE`, `ORDER BY`) | `fieldAliases`: the field under an alias of its own |
+| `SELECT` list | the outer `select` items, and `return`: each column's name and Oracle type |
+| `WHERE` | a `namedSelect` over the view, filtered by the outer `select`; conditions joined by `AND` |
+| A text or number value, or `?` | a BQL parameter (`:s1` for a value written in the SQL, `:p1` for a `?`), its value in `parameters` — text as a JSON string, a number as a JSON number with every digit. Values never go into the BQL text |
+| A date value | written as `DATE 'yyyy-mm-dd'` into the BQL: Oracle takes a date in no parameter form. Only that exact form is written; any other text is refused before sending |
+| `ORDER BY` | as written; with none, the driver orders by a key of the view the result has, so pages do not overlap |
+| Paging | `FETCH FIRST n ROWS ONLY` for the first page, `OFFSET n ROWS FETCH NEXT m ROWS ONLY` for the next ones; `n` is the page size (`rodsPageSize`), at least a page even for a smaller `FETCH` |
+| `COUNT(*)` | `COUNT(*) AS rowCount`, type `int64` |
+| `ROWNUM <= n` | `FETCH FIRST n ROWS ONLY` |
+
+And back, from JSON to rows:
+
+- A missing key or a JSON `null` is SQL `NULL` (row 2 above has no `accountedDr`); an empty text `''` stays `''`.
+- Numbers are read as written, never through a floating-point number, so no digit changes.
+- `date` comes as `yyyy-mm-dd`; `date-time` stays text as Oracle gives it (`2026-12-07T10:20:30Z`); `boolean` is
+  `true`/`false`.
+- A key the request did not ask for is an error: the rows would not match the columns.
+
+What BQL does not take (`OR`, `LIKE`, functions, joins, `GROUP BY`, …) is not translated: that part of the query
+runs in DuckDB after the read (section 4). `EXPLAIN RODS` shows the request without sending it, `SHOW LAST BQL` the
+last one sent with Oracle's answer status; both mask values as `***` unless `WITH VALUES`.
 
 ## 4. With other schemas, imports and REFRESH
 
