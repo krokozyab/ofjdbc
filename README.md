@@ -25,7 +25,7 @@
 
 OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on your computer and connects straight to your Fusion environment — no relay, no service in between.
 
-- **Read-only.** Fusion, its REST resources and Oracle Integration are only read. You can save and change data only in your local `DUCK` workspace.
+- **Read-only.** Fusion, its REST resources, its business object views (RODS) and Oracle Integration are only read. You can save and change data only in your local `DUCK` workspace.
 - **One-time setup.** Upload two data models and two reports to the BI Publisher catalog of each Fusion environment.
 - **Already connected?** In DBeaver open `OFJDBC` → Views → `HEALTH_CHECK`. Each row is one check — failed and hanging processes, approval errors, flexfields not deployed — with the view that shows its rows.
 
@@ -52,6 +52,9 @@ OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on yo
 | Follow an invoice through Oracle Integration | `OIC DOCUMENT 'INV-001'` | [Document history](docs/oic.md#5-one-document) |
 | Find the failed step of an OIC run | `OIC STEPS '<instance id>'` | [Run details](docs/oic.md#4-one-run-chain-and-steps) |
 | Query a REST resource with SQL | `SELECT * FROM REST.invoices WHERE …` | [REST schema](docs/rest_schema.md) |
+| Extract business data the way Oracle recommends, without BI Publisher | `SELECT * FROM RODS.journalLinesExtract WHERE accountingDate >= DATE '2026-12-01'` | [RODS schema](docs/rods_schema.md) |
+| Find a table, column, REST resource or RODS view by a word | `SEARCH 'supplier'` | [Driver commands](docs/support_commands.md#8-search-show-status-show-last-query-the-driver-itself) |
+| Check that an export got every row | `SHOW LAST QUERY` | [Driver commands](docs/support_commands.md#8-search-show-status-show-last-query-the-driver-itself) |
 | Keep a local copy and refresh it later | `CREATE TABLE DUCK.x AS SELECT …` | [DUCK workspace](docs/duck_workspace.md) |
 | Export a large result to Parquet or CSV | `#d COPY (SELECT … FROM FUSION.x) TO 'f.parquet'` | [File exports](docs/duck_workspace.md#5-export-to-parquet-or-csv) |
 
@@ -97,17 +100,18 @@ Run `CHECK SETUP` in the SQL editor. It answers with one row per step — the dr
 👉 [**Full Setup Guide with Screenshots**](docs/setup_guide.md)  
 🔐 [**SSO Browser Authentication**](docs/sso_authentication.md)
 
-## Schemas: FUSION, REST, DUCK, OFJDBC, OIC
+## Schemas: FUSION, REST, RODS, DUCK, OFJDBC, OIC
 
 | Schema | What it gives you | SQL |
 |---|---|---|
 | `FUSION` | Live Fusion tables and views through BI Publisher | Oracle SQL |
 | `REST` | Fusion REST resources presented as tables (Financials and SCM by default; HCM, CRM in `REST_HCM`, `REST_CRM` on request) | DuckDB SQL; supported filters are sent to REST |
+| `RODS` | Oracle's business object views (Data Extraction) read through Oracle's extraction service, no BI Publisher; experimental, `rods=on` ([below](#rods-schema-oracles-own-data-extraction)) | SQL turned into Oracle's BQL; the rest in DuckDB |
 | `DUCK` | Local tables, saved results and file analysis | DuckDB SQL |
 | `OFJDBC` | The driver's ready-made views: scheduled processes, approvals, setup checks, environment comparison ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
 | `OIC` | Oracle Integration monitoring as views, shown once an instance is named ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
 
-> Fusion, REST, OFJDBC and OIC are read-only. DUCK tables are local and writable.
+> Fusion, REST, RODS, OFJDBC and OIC are read-only. DUCK tables are local and writable.
 > Unqualified table names go to Fusion, regardless of the schema selected in DBeaver.
 
 `FUSION.AP_INVOICES_ALL` and `REST.invoices` are different interfaces to the same application: column names, the set of rows and fields you get, and what your roles let you read can differ.
@@ -121,7 +125,7 @@ Run `CHECK SETUP` in the SQL editor. It answers with one row per step — the dr
 | Scheduled processes | `ESS_REQUESTS`, `ESS_ERRORS`, `ESS_RUNNING`, `ESS_LONG_RUNNING`, `ESS_WAITING`, `ESS_STATISTICS`, `IMPORT_ERRORS` |
 | Setup | `FEATURES`, `BUSINESS_EVENTS`, `ENDPOINTS`, `FLEXFIELD_DEPLOYMENT`, `ACCOUNTING_PERIODS`, `LOCKED_USERS`, `APPROVAL_TASKS`, `APPROVAL_ERRORS` |
 | Two environments | `DIFF_FEATURES`, `DIFF_BUSINESS_EVENTS`, `DIFF_FLEXFIELDS`, `DIFF_ENDPOINTS` |
-| The driver itself | `DRIVER_SETTINGS`, `CACHE_STATUS`, `FOREIGN_KEYS`, `JOIN_KEYS`, `COMMANDS` |
+| The driver itself | `SESSION_STATUS`, `LAST_QUERY`, `FIELD_MAPPINGS`, `DRIVER_SETTINGS`, `CACHE_STATUS`, `FOREIGN_KEYS`, `JOIN_KEYS`, `COMMANDS` |
 
 **Compare DEV and TEST.** Open both connections. In the DEV connection set the Driver property `compareHost` to the TEST host (or a part of it, such as `test`), then open `OFJDBC.DIFF_FEATURES`: only what differs is listed. [All views](docs/duck_workspace.md#15-schema-ofjdbc-ready-made-views).
 
@@ -189,6 +193,22 @@ SELECT InvoiceNumber, InvoiceAmount FROM REST.invoices WHERE InvoiceAmount > 100
 
 Financials and Supply Chain by default; HCM and CRM as `REST_HCM`, `REST_CRM` with `restApi`. Child resources, finders, limits and settings: [REST Schema Reference](docs/rest_schema.md).
 
+## RODS Schema: Oracle's Own Data Extraction
+
+Schema `RODS` (experimental) shows Oracle's business object views — the ones behind Fusion's Data Extraction, such as
+`journalLinesExtract` — and reads them through Oracle's extraction service. It is a new Oracle Fusion feature and the
+way Oracle recommends for extracting data, and it puts no load on BI Publisher: no report runs.
+
+```sql
+-- jdbc:wsdl://<host>?authType=BROWSER&rods=on&rodsPod=<pod>   (finding <pod>: docs/rods_schema.md#finding-rodspod)
+SELECT * FROM RODS.journalLinesExtract WHERE accountingDate >= DATE '2026-12-01';
+```
+
+Your SQL is turned into Oracle's query language (BQL), which does not match SQL one to one: simple conditions go to
+Oracle, the rest of a query runs locally in DuckDB — so you can still join RODS views with DUCK, Fusion and REST, import
+them and `REFRESH` them. `EXPLAIN RODS` shows the BQL a query sends. Setup, what is sent, speed and messages:
+[RODS Schema Reference](docs/rods_schema.md).
+
 ## ⚠️ Limitations
 
 - **Read-only** — Fusion is queried with `SELECT` only, REST and Oracle Integration are only read; writing is possible only in the local `DUCK` schema.
@@ -205,6 +225,7 @@ Financials and Supply Chain by default; HCM and CRM as `REST_HCM`, `REST_CRM` wi
 | [SSO Authentication](docs/sso_authentication.md) | Browser-based SSO with MFA support |
 | [DUCK Workspace Reference](docs/duck_workspace.md) | Imports, live views, mixed queries, `REFRESH`, `DECODE`, snapshots and `DIFF`, `HISTORY`, `JOIN KEYS`, schema `OFJDBC` |
 | [REST Schema Reference](docs/rest_schema.md) | Queries and what makes them faster, child resources, finders, imports, settings, messages |
+| [RODS Schema Reference](docs/rods_schema.md) | Oracle's business object views without BI Publisher: setup, SQL and BQL, joins and imports, large results, commands, messages |
 | [OIC Reference](docs/oic.md) | Oracle Integration monitoring: views, run chains and steps, documents, comparing instances, snapshots |
 | [Troubleshooting and Configuration Commands](docs/support_commands.md) | Import errors, process logs and timelines, audit history, approval tasks, configuration checks |
 | [Environment Variables](docs/environment-variables.md) | All settings, OAuth, DUCK, REST, environment comparison, OIC, query profiler |

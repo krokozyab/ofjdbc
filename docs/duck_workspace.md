@@ -204,6 +204,15 @@ EXCEPT
 SELECT * FROM fusion('SELECT profile_option_name, level_value, profile_option_value FROM fnd_profile_option_values', host := 'dev1');
 ```
 
+`rest('<query on REST>', host := '…')` does the same for REST resources: one `SELECT` on `REST.x` tables, read whole by the
+named environment's connection, with numbers, dates and booleans typed:
+
+```sql
+SELECT * FROM rest('SELECT LookupCode, Meaning FROM REST.commonLookups WHERE LookupType = ''AP_PAYMENT_METHOD''', host := 'test')
+EXCEPT
+SELECT * FROM rest('SELECT LookupCode, Meaning FROM REST.commonLookups WHERE LookupType = ''AP_PAYMENT_METHOD''', host := 'dev1');
+```
+
 Arguments are constants: a column of another table cannot be one. Conditions on the result filter what came back; put
 them into the Fusion SQL to make Fusion read less. A view may use these functions too; it reads them again on every
 query.
@@ -679,7 +688,7 @@ The driver embeds DuckDB 2.0, whose files use a newer storage format.
 | `… col IN (SELECT col FROM DUCK.t)` inside a Fusion subquery | send local keys to Fusion | 4 |
 | `#d COPY (SELECT … FROM FUSION.x) TO 'file'` | export to Parquet/CSV | 5 |
 | `CREATE VIEW DUCK.x AS <query reading Fusion>` | a view that reads Fusion on every query | 3 |
-| `… FROM fusion('<Oracle SQL>' [, host := '…'])`, `… FROM lookup('…')` and the other commands as tables | Fusion and the commands inside DuckDB queries; compare environments | 3 |
+| `… FROM fusion('<Oracle SQL>' [, host := '…'])`, `… FROM rest('<REST query>' [, host := '…'])`, `… FROM lookup('…')` and the other commands as tables | Fusion and the commands inside DuckDB queries; compare environments | 3 |
 | `JOIN KEYS A [B]`, `JOIN KEYS REFRESH` | how tables join, paths | 11 |
 | `NVL`, `NVL2`, `DECODE`, `ADD_MONTHS`, `MONTHS_BETWEEN` in DUCK queries | Oracle functions for expressions copied from Fusion SQL | 3 |
 | `… FROM import_errors(…)`, `ess_log(id)`, `audit_history('table')`, `approval_tasks()`, `features()` … | troubleshooting and configuration commands as tables | [reference](support_commands.md#7-the-commands-as-tables-in-duck-queries) |
@@ -748,6 +757,9 @@ export without writing SQL.
 | `SECURED_VIEWS` | HR tables the driver reads through their secured view |
 | `DRIVER_VIEWS` | the views the driver adds to schema FUSION, with their SQL |
 | `DRIVER_SETTINGS` | the settings of this connection and where each comes from: `URL`, `PROPERTY` (Driver properties), `SYSTEM`, `ENVIRONMENT` or `DEFAULT` |
+| `SESSION_STATUS` | each source of the connection — FUSION, REST, RODS, OIC, DUCK — on or off, login, catalog, last request (as `SHOW STATUS`) |
+| `LAST_QUERY` | the last query that read data: whether it read every row it asks for, was cut by the client's row limit, failed or was cancelled (as `SHOW LAST QUERY`) |
+| `FIELD_MAPPINGS` | which Fusion table column a RODS field or a REST attribute stands for — a lead to the same data in another schema |
 
 ```sql
 SELECT * FROM OFJDBC.ESS_ERRORS WHERE job_name LIKE 'Import%';

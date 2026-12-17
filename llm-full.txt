@@ -235,12 +235,23 @@ Most secured views lack some columns of their table; ORA-00904 then names the vi
 
 ---
 
-## 10. SCHEMAS REST, DUCK, OFJDBC AND OIC
+## 10. SCHEMAS REST, RODS, DUCK, OFJDBC AND OIC
 
 ### REST (docs/rest_schema.md)
 Fusion REST resources as tables (fscmRestApi by default; `restApi` adds HCM/CRM as REST_HCM, REST_CRM). Queried with
 DuckDB SQL; fields, filters (`q=`) and limits are sent to REST where they are supported, the whole WHERE is always
 applied. Child resources are tables `root__child` read for the parents named; `REST_FIND` calls finders. GET only.
+
+### RODS (docs/rods_schema.md) — experimental
+Oracle's business object views (the ones behind Fusion Data Extraction, e.g. journalLinesExtract) read through Oracle's
+extraction service (Business Object Services) with BQL, no BI Publisher report: a new Oracle Fusion feature and Oracle's
+recommended extraction path. Needs authType=BROWSER, `rods=on` (beside the others) or `rods=only`, and `rodsPod`. The
+catalog (views, fields, types, keys) comes from Oracle's business object metadata. A query on one view (fields, *,
+COUNT(*), AND-ed conditions: text = / IN, numbers and dates also < <= > >= BETWEEN IN, ORDER BY, OFFSET/FETCH, ROWNUM)
+is sent as BQL; anything else runs in DuckDB with the view's own conditions still sent, so RODS joins DUCK, FUSION and
+REST and imports into DUCK (REFRESH reads it again). Rows come page by page (`rodsPageSize`, default 5000); an
+incomplete result is an error. Commands: EXPLAIN RODS, SHOW LAST BQL, FIND RODS, DESCRIBE RODS, CHECK SETUP RODS.
+Reads go through a minimized browser window holding the Fusion login (the token relay needs a live session).
 
 ### DUCK (docs/duck_workspace.md)
 Embedded DuckDB 2.0 at `~/.ofjdbc/duck.duckdb`, shared by all connections. Imports (`CREATE TABLE DUCK.x AS <Fusion or

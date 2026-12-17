@@ -14,8 +14,9 @@ Output panel (DBeaver: *Output* / *Execution log*). `HELP` lists every command w
 5. [`APPROVAL TASKS`: approvals waiting or failed](#5-approval-tasks-approvals-waiting-or-failed)
 6. [Configuration checks: `FEATURES`, `BUSINESS EVENTS`, `ENDPOINTS`, `FLEXFIELD DEPLOYMENT`](#6-configuration-checks)
 7. [The commands as tables in DUCK queries](#7-the-commands-as-tables-in-duck-queries)
-8. [Command summary](#8-command-summary)
-9. [Messages and what to do](#9-messages-and-what-to-do)
+8. [`SEARCH`, `SHOW STATUS`, `SHOW LAST QUERY`: the driver itself](#8-search-show-status-show-last-query-the-driver-itself)
+9. [Command summary](#9-command-summary)
+10. [Messages and what to do](#10-messages-and-what-to-do)
 
 ## 1. Basics
 
@@ -226,7 +227,40 @@ EXCEPT SELECT feature_code, feature_name FROM features();
 
 `from`, `to` and `user` are SQL keywords, hence `from_date`, `to_date` and `login`.
 
-## 8. Command summary
+## 8. `SEARCH`, `SHOW STATUS`, `SHOW LAST QUERY`: the driver itself
+
+**`SEARCH 'word' [IN FUSION | REST | RODS | DUCK]`** — every table, column, REST resource or attribute, RODS view or
+field and DUCK table whose name holds the word, one row each with its schema and kind:
+
+```sql
+SEARCH 'supplier';
+SEARCH 'invoice_num' IN FUSION;
+```
+
+It looks only at what the driver already knows on your computer — Fusion tables and columns already in the local metadata
+cache, REST resources described, the RODS catalog, your DUCK
+tables — and asks Fusion nothing, so it answers at once. A warning says how much each source held; a source not read
+yet finds nothing. At most 500 rows per source.
+
+**`SHOW STATUS`** (view `OFJDBC.SESSION_STATUS`) — one row per source of the connection (FUSION, REST, RODS, OIC,
+DUCK): on or off, logged in or not, how much of its catalog is read, and its last request with the time and result.
+It reads only what the driver holds in memory and sends nothing: the first thing to run when something "hangs".
+
+**`SHOW LAST QUERY [WITH VALUES]`** (view `OFJDBC.LAST_QUERY`) — the last query of this connection that read data,
+with its source and state:
+
+| `STATE` | Meaning |
+|---|---|
+| `COMPLETE` | every row the query asks for was read (its own `FETCH`/`LIMIT` included) |
+| `USER_LIMIT` | the client's row limit (DBeaver's result set size) cut it: there are more rows |
+| `TRUNCATED` | a limit of the driver stopped it; the reason says which |
+| `UNKNOWN` | the client stopped reading before the end, so it is not known whether rows were left |
+| `FAILED`, `CANCELLED` | with the error or the cancel |
+
+Use it before trusting an export or a total: `COMPLETE` means the file holds the whole result. Literal values in
+the SQL are shown as `***` unless you add `WITH VALUES`.
+
+## 9. Command summary
 
 | Command | What it does | Section |
 |---|---|---|
@@ -237,11 +271,13 @@ EXCEPT SELECT feature_code, feature_name FROM features();
 | `AUDIT table\|object [DAYS n \| FROM '…' [TO '…']] [USER 'login'] [PRODUCT '…']` | who changed what | 4 |
 | `APPROVAL TASKS [state] ['word'] [SINCE '…'] [LAST n] [WITH ASSIGNEES]`, `APPROVAL TASK n` | approval tasks | 5 |
 | `FEATURES`, `BUSINESS EVENTS`, `ENDPOINTS`, `FLEXFIELD DEPLOYMENT` — `['pattern'] [ALL]` | configuration | 6 |
+| `SEARCH 'word' [IN FUSION\|REST\|RODS\|DUCK]` | names holding a word in every schema | 8 |
+| `SHOW STATUS`, `SHOW LAST QUERY [WITH VALUES]` | the connection's sources; whether the last query read all its rows | 8 |
 
 Related: `USER ACCESS 'user'` (roles and data access), `PROFILE 'pattern'`, `LOOKUP 'type'`, `VALUESET code`,
 `ORG STRUCTURE`, `DESCRIBE FLEXFIELD table` — see `HELP` and the [README](../README.md).
 
-## 9. Messages and what to do
+## 10. Messages and what to do
 
 | Message (shortened) | Meaning and what to do |
 |---|---|
