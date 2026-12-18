@@ -59,7 +59,8 @@ This guide provides detailed instructions for setting up the OFJDBC driver in yo
 2.  **Report not found** — the error names the folder and files the driver looked for. Check the folder in the URL, that the report files are uploaded to it, and that your role may read them.
 3.  **`ORA-00942` / `ORA-00904`** — the error lists the tables of your query and the names it knows that are close to the one you wrote, from the local metadata cache. `FIND FUSION TABLE '%part%'` and `FIND FUSION COLUMN 'NAME'` search further.
 4.  **A query stops after 120 seconds** — it is not sent again, and the message says how to make it faster. To wait longer, add `-Dofjdbc.http.readTimeout=600` on a line after `-vmargs` in `dbeaver.ini`, or set `OFJDBC_HTTP_READ_TIMEOUT=600`.
-5.  **`HELP`** lists every driver command with an example; `HELP DUCK` or `HELP JOIN KEYS` shows one area or command.
+5.  **DBeaver hangs, Cancel does nothing** — tasks in the **Background Tasks** view stay at *Cancel Requested* (a table's data, *Background parsing job*, *Loading … Columns*). This is a lock inside DBeaver itself (seen in 26.3): the SQL editor's query analysis and a data read wait on each other while DBeaver loads a table's columns; the driver is not involved and only a restart of DBeaver ends it. It is most likely right after the metadata cache was cleared, while columns still come from Fusion. To avoid it: **Window → Preferences** (macOS: **DBeaver → Settings**) → **Editors → SQL Editor → Code Editor**, group **Query Analysis**, untick **Read database table/columns for semantic analysis**. The editor then no longer reads columns while you type; if **Code Completion → Completion engine** is *Semantic*, set it to *Legacy* or *Combine proposals* so that tables and columns are still completed.
+6.  **`HELP`** lists every driver command with an example; `HELP DUCK` or `HELP JOIN KEYS` shows one area or command.
 
 ## 💡 Tips for DBeaver Users
 
