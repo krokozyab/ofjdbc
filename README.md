@@ -1,5 +1,5 @@
 
-<h1 align="center">OFJDBC for Oracle Fusion Cloud</h1>
+<h1 align="center">Turn DBeaver into an Oracle Fusion SQL and analytics workstation</h1>
 
 <p align="center">
   <strong>Query Fusion, compare environments and trace Oracle Integration runs — in DBeaver or any JDBC tool.</strong>
