@@ -54,6 +54,7 @@ OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on yo
 | Query a REST resource with SQL | `SELECT * FROM REST.invoices WHERE …` | [REST schema](docs/rest_schema.md) |
 | Extract business data the way Oracle recommends, without loading BI Publisher | `SELECT * FROM RODS.journalLinesExtract WHERE accountingDate >= DATE '2026-12-01'` | [RODS schema](docs/rods_schema.md) |
 | Find a table, column, REST resource or RODS view by a word | `SEARCH 'supplier'` | [Driver commands](docs/support_commands.md#8-search-show-status-show-last-query-the-driver-itself) |
+| Open an invoice, journal, payment or receipt in Fusion straight from a query result | `SELECT ai.invoice_num, deeplink(ai.invoice_id) FROM ap_invoices_all ai` | [Links to Fusion records](docs/deep_links.md) |
 | Check that an export got every row | `SHOW LAST QUERY` | [Driver commands](docs/support_commands.md#8-search-show-status-show-last-query-the-driver-itself) |
 | Keep a local copy and refresh it later | `CREATE TABLE DUCK.x AS SELECT …` | [DUCK workspace](docs/duck_workspace.md) |
 | Export a large result to Parquet or CSV | `#d COPY (SELECT … FROM FUSION.x) TO 'f.parquet'` | [File exports](docs/duck_workspace.md#5-export-to-parquet-or-csv) |
@@ -210,6 +211,20 @@ Oracle, the rest of a query runs locally in DuckDB — so you can still join ROD
 them and `REFRESH` them. `EXPLAIN RODS` shows the BQL a query sends. Setup, what is sent, speed and messages:
 [RODS Schema Reference](docs/rods_schema.md).
 
+## Links to Fusion Records
+
+Put `deeplink(…)` in a SELECT and each row gets a link that opens its record in Fusion — the invoice, journal, payment, receipt or bank statement itself, not a search page:
+
+```sql
+SELECT ai.invoice_num, ai.invoice_amount,
+       deeplink(ai.invoice_id) AS invoice_url
+FROM ap_invoices_all ai
+ORDER BY ai.invoice_id
+FETCH FIRST 10 ROWS ONLY
+```
+
+In DBeaver set **View/Format → Set … transform → URL** on the link column and click. 22 kinds of records, from GL and subledger journals through AP and AR to payments, receipts and bank statements, plus assets, purchasing, orders and costing; `SHOW DEEPLINKS` lists them. The page opens with your own Fusion login and rights. A query per record, links of several keys and the rules: [Links to Fusion Records](docs/deep_links.md).
+
 ## ⚠️ Limitations
 
 - **Read-only** — Fusion is queried with `SELECT` only, REST and Oracle Integration are only read; writing is possible only in the local `DUCK` schema.
@@ -228,6 +243,7 @@ them and `REFRESH` them. `EXPLAIN RODS` shows the BQL a query sends. Setup, what
 | [REST Schema Reference](docs/rest_schema.md) | Queries and what makes them faster, child resources, finders, imports, settings, messages |
 | [RODS Schema Reference](docs/rods_schema.md) | Oracle's business object views read through Oracle's extraction service: setup, SQL and BQL, joins and imports, large results, commands, messages |
 | [OIC Reference](docs/oic.md) | Oracle Integration monitoring: views, run chains and steps, documents, comparing instances, snapshots |
+| [Links to Fusion Records](docs/deep_links.md) | `deeplink(…)` columns that open the record in Fusion: the 22 kinds of records with a query for each, links of several keys, DBeaver's URL format, rules and messages |
 | [Troubleshooting and Configuration Commands](docs/support_commands.md) | Import errors, process logs and timelines, audit history, approval tasks, configuration checks |
 | [Environment Variables](docs/environment-variables.md) | All settings, OAuth, DUCK, REST, environment comparison, OIC, query profiler |
 | [Secured Views Mappings](docs/hr_secured_views.md) | HCM secured view reference |
