@@ -25,9 +25,15 @@
 
 OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on your computer and connects straight to your Fusion environment — no relay, no service in between.
 
-- **Read-only.** Fusion, its REST resources, its business object views (RODS) and Oracle Integration are only read. You can save and change data only in your local `DUCK` workspace.
-- **One-time setup.** Upload two data models and two reports to the BI Publisher catalog of each Fusion environment.
-- **Already connected?** In DBeaver open `OFJDBC` → Views → `HEALTH_CHECK`. Each row is one check — failed and hanging processes, approval errors, flexfields not deployed — with the view that shows its rows.
+**Read-only by design. Customer-controlled deployment.**
+
+- **No automatic deployment to Oracle Fusion.** You upload two data models and two reports to the BI Publisher catalog of each Fusion environment yourself, once.
+- **No server-side modifications by the driver.** Fusion, its REST resources, its business object views (RODS) and Oracle Integration are only read.
+- **Customer-managed BI Publisher reports.** They stay in your catalog, under your folders and permissions.
+- **Bring your own SQL client.** DBeaver, IntelliJ or any JDBC tool.
+- **Local analytics powered by DuckDB.** Save, join and change data only in your local `DUCK` workspace.
+
+**Already connected?** In DBeaver open `OFJDBC` → Views → `HEALTH_CHECK`. Each row is one check — failed and hanging processes, approval errors, flexfields not deployed — with the view that shows its rows.
 
 <table align="center"><tr>
 <td align="center"><a href="https://www.youtube.com/watch?v=7HQwmzQriRM"><img src="https://img.youtube.com/vi/7HQwmzQriRM/hqdefault.jpg" width="360" alt="OFJDBC in DBeaver"></a><br><b>▶ OFJDBC in DBeaver</b></td>
