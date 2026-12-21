@@ -2,11 +2,16 @@
 <h1 align="center">Turn DBeaver into an Oracle Fusion SQL and analytics workstation</h1>
 
 <p align="center">
-  <strong>Query Fusion, compare environments and trace Oracle Integration runs — in DBeaver or any JDBC tool.</strong>
+  <strong>Query Oracle Fusion, investigate failed imports, reconcile financial transactions, compare environments and trace Oracle Integration runs.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/krokozyab/ofjdbc/blob/master/LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge&logo=mit" alt="MIT License"></a>
+  Free. Read-only. No middleware. Your existing SQL client.
+</p>
+
+<p align="center">
+  <a href="https://github.com/krokozyab/ofjdbc/releases"><img src="https://img.shields.io/badge/Download-Free-success.svg?style=for-the-badge" alt="Free download"></a>
+  <a href="#source-code-and-licensing"><img src="https://img.shields.io/badge/Public%20Source-MIT-blue.svg?style=for-the-badge" alt="Public source code licensed under MIT"></a>
   <a href="https://github.com/krokozyab/ofjdbc/stargazers"><img src="https://img.shields.io/github/stars/krokozyab/ofjdbc?style=for-the-badge" alt="Stars"></a>
   <a href="https://oraclefusionsql.com"><img src="https://img.shields.io/badge/Website-oraclefusionsql.com-orange?style=for-the-badge" alt="Website"></a>
 </p>
@@ -15,23 +20,39 @@
   <a href="https://github.com/krokozyab/ofjdbc/releases">Download</a> · 
   <a href="#-quick-start">Quick Start</a> · 
   <a href="#pick-a-task">Pick a task</a> · 
-  <a href="#ready-made-views-schemas-ofjdbc-and-oic">Ready-made views</a> · 
-  <a href="#-documentation">Docs</a>
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#-documentation">Documentation</a> ·
+  <a href="#source-code-and-licensing">Licensing</a>
 </p>
 
 <a name="sql-developer-experience-for-oracle-fusion-cloud"></a>
 <a name="the-problem"></a>
 <a name="-why-ofjdbc"></a>
 
-OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on your computer and connects straight to your Fusion environment — no relay, no service in between.
+OFJDBC is a free, read-only JDBC driver for Oracle Fusion Cloud.
+It connects your existing SQL client directly to your Oracle Fusion
+environment, with no OFJDBC-hosted services or intermediate data relay.
+
+Use DBeaver, IntelliJ IDEA or another JDBC-compatible tool to explore
+Fusion tables, investigate business transactions, monitor integrations
+and build reusable analytical queries.
 
 **Read-only by design. Customer-controlled deployment.**
 
-- **No automatic deployment to Oracle Fusion.** You upload two data models and two reports to the BI Publisher catalog of each Fusion environment yourself, once.
-- **No server-side modifications by the driver.** Fusion, its REST resources, its business object views (RODS) and Oracle Integration are only read.
-- **Customer-managed BI Publisher reports.** They stay in your catalog, under your folders and permissions.
-- **Bring your own SQL client.** DBeaver, IntelliJ or any JDBC tool.
-- **Local analytics powered by DuckDB.** Save, join and change data only in your local `DUCK` workspace.
+- **Read-only access to Oracle Fusion.** The driver reads Fusion data,
+  REST resources, RODS business object views and Oracle Integration
+  monitoring information.
+- **You control deployment.** Your administrator uploads the BI Publisher
+  reports and data models, chooses their catalog location and manages
+  access permissions.
+- **No automatic deployment.** OFJDBC does not install or modify
+  BI Publisher catalog objects.
+- **No OFJDBC cloud service.** Connections go directly from your
+  workstation to your Oracle environment.
+- **Bring your own SQL client.** Keep your existing editor, shortcuts,
+  scripts, result grids and export tools.
+- **Local analytics with DuckDB.** Create tables, reusable views,
+  snapshots and analytical queries in your local workspace.
 
 **Already connected?** In DBeaver open `OFJDBC` → Views → `HEALTH_CHECK`. Each row is one check — failed and hanging processes, approval errors, flexfields not deployed — with the view that shows its rows.
 
@@ -40,10 +61,42 @@ OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on yo
 <td align="center"><a href="https://youtu.be/9npf2rTBW-Q"><img src="https://img.youtube.com/vi/9npf2rTBW-Q/hqdefault.jpg" width="360" alt="ER diagrams for Fusion"></a><br><b>▶ ER diagrams for Fusion</b></td>
 </tr></table>
 
+## How it works
+
+```mermaid
+flowchart TB
+    subgraph Local["Your workstation"]
+        A["DBeaver · IntelliJ IDEA · JDBC applications"]
+        B["OFJDBC"]
+        C[("Local DuckDB workspace")]
+        A --> B
+        B <--> C
+    end
+
+    subgraph Oracle["Your Oracle environment"]
+        D["BI Publisher"]
+        E["Fusion REST APIs"]
+        F["RODS"]
+        G["Oracle Integration"]
+    end
+
+    B -->|HTTPS| D
+    B -->|HTTPS| E
+    B -->|HTTPS| F
+    B -->|HTTPS| G
+```
+
+Fusion SQL queries run through customer-managed BI Publisher reports.
+REST, RODS and Oracle Integration use their respective Oracle endpoints.
+Local tables, analytical views and snapshots are managed on your workstation.
+
 <a name="-key-features"></a>
 <a name="-use-cases"></a>
 
 ## Pick a task
+
+Start with a business question. Many everyday checks are available
+directly from the DBeaver navigator, without writing SQL.
 
 | I want to… | Run or open | Guide |
 |---|---|---|
@@ -63,14 +116,43 @@ OFJDBC is a free, open-source JDBC driver for Oracle Fusion Cloud. It runs on yo
 | Open an invoice, journal, payment or receipt in Fusion straight from a query result | `SELECT ai.invoice_num, deeplink(ai.invoice_id) FROM ap_invoices_all ai` | [Links to Fusion records](docs/deep_links.md) |
 | Check that an export got every row | `SHOW LAST QUERY` | [Driver commands](docs/support_commands.md#8-search-show-status-show-last-query-the-driver-itself) |
 | Keep a local copy and refresh it later | `CREATE TABLE DUCK.x AS SELECT …` | [DUCK workspace](docs/duck_workspace.md) |
+| Save a reusable analysis with live Fusion data | `CREATE VIEW DUCK.x AS SELECT … FROM FUSION.…` | [Live views](#save-a-reusable-analysis) |
+| Compare data before and after a quarterly update | `SNAPSHOT DUCK.x`, then `DIFF DUCK.x KEY (…)` | [Snapshots and DIFF](docs/duck_workspace.md#9-snapshots-and-diff) |
+| Combine Fusion data with local tables | `SELECT … FROM DUCK.x JOIN FUSION.y …` | [Mixed queries](docs/duck_workspace.md#3-mixed-queries-and-the-next-result-page) |
+| Validate my installation and connection | `CHECK SETUP` | [Setup Guide](docs/setup_guide.md) |
 | Export a large result to Parquet or CSV | `#d COPY (SELECT … FROM FUSION.x) TO 'f.parquet'` | [File exports](docs/duck_workspace.md#5-export-to-parquet-or-csv) |
 
 `HELP` lists every command with an example to copy; `HELP OIC`, `HELP DUCK` show one area.
 
+## Who is it for?
+
+| Role | What you can do |
+|---|---|
+| Functional Consultant | Check accounting periods, investigate approvals and open Fusion records from query results |
+| Technical Consultant | Explore tables, discover relationships and develop SQL with autocomplete |
+| Production Support | Investigate failed imports, scheduled processes and approval errors |
+| Financial Consultant | Trace transactions across General Ledger, Subledger Accounting, Payables and Receivables |
+| Integration Developer | Investigate Oracle Integration runs and query Fusion REST resources |
+| QA and Release Management | Compare environments and identify configuration changes after updates |
+| Data Engineer | Extract data, combine sources locally and export to Parquet or CSV |
+
 ## 🚀 Quick Start
 
 ### 1. Download the JAR
-Get the latest `orfujdbc-x.x.jar` from [Releases](https://github.com/krokozyab/ofjdbc/releases).
+Download the latest prebuilt JDBC driver (`orfujdbc-x.x.jar`) from
+[GitHub Releases](https://github.com/krokozyab/ofjdbc/releases).
+
+The binary release contains the latest available functionality.
+See [Source code and licensing](#source-code-and-licensing)
+for information about the public source distribution.
+
+> **For Fusion administrators**
+>
+> OFJDBC uses customer-managed BI Publisher artifacts.
+> Installation is performed once per environment by an authorized user.
+> The driver does not upload, replace or modify these artifacts.
+> End users can connect after the administrator has completed setup
+> and granted the required access.
 
 ### 2. Upload the BI Publisher Reports
 You need permission to upload to the BI Publisher catalog, or help from your Fusion administrator.
@@ -154,8 +236,13 @@ Then check the invoice in Fusion — a successful run is not proof the document 
 <a name="snapshots-and-diff-see-what-a-patch-changed"></a>
 <a name="history-look-at-a-result-again-without-fusion"></a>
 <a name="transactions"></a>
+<a name="duck-workspace-datasets-refresh-history"></a>
 
-## DUCK Workspace: Datasets, Refresh, History
+## Local Analytics and Reusable Views with DuckDB
+
+OFJDBC includes an embedded DuckDB analytical database.
+Use it to build your own library of reusable Fusion queries,
+combine live and local data, and investigate changes over time.
 
 An embedded DuckDB 2.0 database next to Fusion. Read Fusion once, then join, aggregate and re-query locally:
 
@@ -169,6 +256,51 @@ REFRESH DUCK.ledgers;            -- read the source again when it changes
 ```
 
 The same workspace gives you live views that read Fusion or REST on every query, queries mixing Fusion and local tables, readable imports (`DECODE NAMES, LOOKUP …`), snapshots and `DIFF` before and after a patch, a history of results, and every driver command as a table (`SELECT * FROM ess_requests(last := 200) WHERE state = 'ERROR'`). It is shared by all your connections, so DEV, TEST and PROD can be compared in one query. [DUCK Workspace Reference](docs/duck_workspace.md).
+
+### Save a reusable analysis
+
+Create a view once and query it whenever you need current Fusion data.
+
+```sql
+CREATE VIEW DUCK.unpaid_invoices AS
+SELECT invoice_id,
+       invoice_num,
+       invoice_amount,
+       invoice_currency_code,
+       vendor_id,
+       invoice_date
+FROM FUSION.AP_INVOICES_ALL
+WHERE payment_status_flag = 'N';
+```
+
+Use it as a building block for further analysis. Amounts are summed per currency:
+
+```sql
+SELECT vendor_id,
+       invoice_currency_code,
+       COUNT(*) AS invoice_count,
+       SUM(invoice_amount) AS total_amount
+FROM DUCK.unpaid_invoices
+GROUP BY vendor_id, invoice_currency_code
+ORDER BY total_amount DESC;
+```
+
+The view stores the query definition and reads Fusion again on each use.
+Keep the SQL definitions in version control and share them with your team.
+
+Live Fusion views are bound to the environment where they were created.
+
+### Choose how to work with your data
+
+| Feature | Use it when |
+|---|---|
+| `CREATE VIEW` | You need a reusable query with current Fusion data |
+| `CREATE TABLE AS SELECT` | You want to analyze a local copy repeatedly |
+| `REFRESH` | You want to update a previously imported dataset |
+| `SNAPSHOT` | You need to preserve data at a particular point in time |
+| `DIFF` | You want to identify changes between snapshots |
+| `HISTORY` | You want to revisit previously captured query results (turned on with `history=true`) |
+| `COPY` | You need to export data to Parquet or CSV |
 
 ### Find how two tables join: `JOIN KEYS`
 
@@ -217,19 +349,45 @@ Oracle, the rest of a query runs locally in DuckDB — so you can still join ROD
 them and `REFRESH` them. `EXPLAIN RODS` shows the BQL a query sends. Setup, what is sent, speed and messages:
 [RODS Schema Reference](docs/rods_schema.md).
 
-## Links to Fusion Records
+<a name="links-to-fusion-records"></a>
 
-Put `deeplink(…)` in a SELECT and each row gets a link that opens its record in Fusion — the invoice, journal, payment, receipt or bank statement itself, not a search page:
+## Open Oracle Fusion Records from SQL Results
+
+Investigate a transaction in SQL and open the corresponding business
+record in Oracle Fusion directly from the result grid.
+
+Find an invoice, journal, payment or receipt and follow the generated
+link to continue your investigation in the standard Fusion interface.
+Put `deeplink(…)` in a SELECT and each row gets a link that opens its record itself, not a search page:
 
 ```sql
-SELECT ai.invoice_num, ai.invoice_amount,
+SELECT ai.invoice_num,
+       ai.invoice_date,
+       ai.invoice_amount,
+       ai.invoice_currency_code,
        deeplink(ai.invoice_id) AS invoice_url
 FROM ap_invoices_all ai
-ORDER BY ai.invoice_id
-FETCH FIRST 10 ROWS ONLY
+ORDER BY ai.creation_date DESC
+FETCH FIRST 10 ROWS ONLY;
 ```
 
-In DBeaver set **View/Format → Set … transform → URL** on the link column and click. 22 kinds of records, from GL and subledger journals through AP and AR to payments, receipts and bank statements, plus assets, purchasing, orders and costing; `SHOW DEEPLINKS` lists them. The page opens with your own Fusion login and rights. A query per record, links of several keys and the rules: [Links to Fusion Records](docs/deep_links.md).
+In DBeaver set **View/Format → Set … transform → URL** on the link column and click.
+
+| Business area | Records |
+|---|---|
+| Payables | Invoices, payments, payment process requests, payment files |
+| Receivables | Invoices, receipts |
+| Cash Management | Bank statements, external cash transactions |
+| General Ledger | Journals |
+| Subledger Accounting | Subledger journals |
+| Fixed Assets | Assets, transactions, depreciation |
+| Procurement | Purchase orders, agreements, suppliers |
+| Expenses | Expense reports |
+| Order Management | Sales orders |
+| Manufacturing | Work orders |
+| Cost Management | Accounting distributions |
+
+`SHOW DEEPLINKS` lists them. The page opens with your own Fusion login and rights: a page that needs a role opens only for users who have it. Receipts open on Fusion's Edit Receipt page, where a user with the right can change the receipt; every other link opens a view. A query per record, links of several keys and the rules: [Links to Fusion Records](docs/deep_links.md).
 
 ## ⚠️ Limitations
 
@@ -278,6 +436,20 @@ In DBeaver set **View/Format → Set … transform → URL** on the link column 
 
 </details>
 
+## Source Code and Licensing
+
+OFJDBC is available as a free, prebuilt JDBC driver through
+[GitHub Releases](https://github.com/krokozyab/ofjdbc/releases).
+
+The source code published in this repository is available under
+the [MIT License](LICENSE.md).
+
+The public source distribution represents an earlier version of
+OFJDBC. Current binary releases include additional functionality
+and improvements whose source code is not published in this repository.
+
+The documentation describes the current binary releases.
+
 <a name="-contributing"></a>
 <a name="-contact"></a>
 
@@ -288,7 +460,11 @@ Questions and ideas: [Discussions](https://github.com/krokozyab/ofjdbc/discussio
 ---
 
 <p align="center">
-  If this project saved you time, consider leaving a ⭐
+  <strong>You already have a SQL client. Now it speaks Oracle Fusion.</strong>
   <br><br>
-  <strong>Free and open-source.</strong> Built by an Oracle Fusion consultant, for Oracle Fusion consultants.
+  Free to use. Read-only by design. Customer-controlled deployment.
+  <br><br>
+  Built by an Oracle Fusion consultant, for Oracle Fusion professionals.
+  <br><br>
+  If OFJDBC saves you time, consider leaving a ⭐
 </p>
