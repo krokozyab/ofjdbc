@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OFJDBC playground by Sergey Rudenko: practise Oracle Fusion SQL in the browser</title>
+  <meta name="description" content="Practise SQL on tables shaped like Oracle Fusion's, in the browser, with a fictional company's data. 21 questions with hints, solutions and answer checks. By Sergey Rudenko, author of OFJDBC.">
+  <meta name="author" content="Sergey Rudenko">
+  <link rel="canonical" href="https://oraclefusionsql.com/playground/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oraclefusionsql.com/playground/">
+  <meta property="og:title" content="OFJDBC playground by Sergey Rudenko">
+  <meta property="og:description" content="Practise Oracle Fusion SQL in the browser: 21 questions on a fictional company's data. No login, nothing to install.">
+  <meta property="og:image" content="https://github.com/krokozyab.png?size=400">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": {
+    "codemirror": "https://esm.sh/*codemirror@6.0.2",
+    "@codemirror/autocomplete": "https://esm.sh/*@codemirror/autocomplete@6.20.4",
+    "@codemirror/commands": "https://esm.sh/*@codemirror/commands@6.11.2",
+    "@codemirror/language": "https://esm.sh/*@codemirror/language@6.13.1",
+    "@codemirror/lint": "https://esm.sh/*@codemirror/lint@6.9.8",
+    "@codemirror/search": "https://esm.sh/*@codemirror/search@6.7.3",
+    "@codemirror/state": "https://esm.sh/*@codemirror/state@6.7.6",
+    "@codemirror/streamparser": "https://esm.sh/*@codemirror/streamparser@6.0.0",
+    "@codemirror/view": "https://esm.sh/*@codemirror/view@6.44.5",
+    "@codemirror/lang-sql": "https://esm.sh/*@codemirror/lang-sql@6.10.0",
+    "@lezer/common": "https://esm.sh/*@lezer/common@1.5.7",
+    "@lezer/highlight": "https://esm.sh/*@lezer/highlight@1.2.5",
+    "@lezer/lr": "https://esm.sh/*@lezer/lr@1.4.14",
+    "style-mod": "https://esm.sh/*style-mod@4.1.5",
+    "w3c-keyname": "https://esm.sh/*w3c-keyname@2.2.8",
+    "crelt": "https://esm.sh/*crelt@1.0.7",
+    "@marijn/find-cluster-break": "https://esm.sh/*@marijn/find-cluster-break@1.0.4"
+  } }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <img src="https://github.com/krokozyab.png?size=176" width="88" height="88" alt="Sergey Rudenko">
+    <div>
+      <h2 id="welcome-title">This is a preview, not the full training database</h2>
+      <p>I made this page so you can try a few questions on Fusion's tables without installing anything.</p>
+      <p>The full database, where you can actually develop reports, is available only with DBeaver and OFJDBC. It is free, runs on your computer and needs no Fusion account.</p>
+      <form method="dialog">
+        <button class="primary" autofocus>Close</button>
+        <a class="button" href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md">Get the full database</a>
+      </form>
+    </div>
+  </dialog>
+  <script>document.getElementById('welcome').showModal() // at every visit, on purpose</script>
+  <header>
+    <h1><a href="https://oraclefusionsql.com">OFJDBC</a> playground</h1>
+    <span id="progress"></span>
+    <a class="author" href="https://www.linkedin.com/in/srudenko/"><img src="https://github.com/krokozyab.png?size=56" width="28" height="28" alt="">by Sergey Rudenko</a>
+  </header>
+  <main>
+    <aside>
+      <section id="catalog">
+        <h2>Questions</h2>
+        <input type="search" id="word" placeholder="Find a question" aria-label="Find a question">
+        <div class="filters">
+          <select id="where" aria-label="Which questions"></select>
+          <select id="level" aria-label="Difficulty">
+            <option value="">Any level</option><option value="BEGINNER">Beginner</option><option value="INTERMEDIATE">Intermediate</option><option value="ADVANCED">Advanced</option>
+          </select>
+        </div>
+        <div id="stories"></div>
+      </section>
+      <section id="browser">
+        <h2>Tables</h2>
+        <input type="search" id="find" placeholder="Find a table or column" aria-label="Find a table or column">
+        <ul id="tree"></ul>
+      </section>
+    </aside>
+    <div id="desk">
+      <nav id="tabs" aria-label="Open tabs"></nav>
+      <p id="loading">Loading… If this text stays, your network may block esm.sh or cdn.jsdelivr.net, where the editor and DuckDB come from.</p>
+      <section id="work" hidden>
+        <p id="tags"></p>
+        <h2 id="question"></h2>
+        <div id="offline" hidden>
+          <p><strong>This question runs in OFJDBC, free and offline.</strong> <span id="count"></span></p>
+          <p>Connect to <code>jdbc:wsdl://demo</code>, no login and no Fusion account needed.</p>
+          <p><a class="button primary" href="https://github.com/krokozyab/ofjdbc/releases/latest">Download OFJDBC</a> <a class="button" href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md#2-set-it-up-in-dbeaver">Set it up in DBeaver</a></p>
+        </div>
+        <div id="lab">
+        <p id="wanted"></p>
+        <div class="help">
+        <details id="hint"><summary>Hint</summary><p></p></details>
+        <details id="solution"><summary>Solution</summary><p></p><button type="button" id="load">Put the SQL into the editor</button></details>
+        </div>
+        <div id="editor"></div>
+        <div class="bar">
+          <button type="button" id="run" class="primary" title="Cmd/Ctrl + Enter">Run</button>
+          <button type="button" id="check">Check answer</button>
+          <span id="status" role="status"></span>
+        </div>
+        <p id="verdict" role="status"></p>
+        <pre id="error" role="alert" hidden></pre>
+        <div id="result" class="grid" tabindex="0" aria-label="Result"></div>
+        </div>
+      </section>
+      <section id="table" hidden>
+        <div class="bar"><nav id="views" aria-label="Views of the table"></nav><label id="full"><input type="checkbox" id="hide" checked> Hide empty columns</label><span id="about" role="status"></span></div>
+        <div id="view" class="grid" tabindex="0" aria-label="Table"></div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span>A fictional company in DuckDB, running in your browser. Its tables have the structure of Oracle Fusion's. Not an Oracle product.</span>
+    <nav aria-label="Sergey Rudenko elsewhere"><a href="https://oraclefusionsql.com">oraclefusionsql.com</a> <a href="https://github.com/krokozyab">GitHub</a> <a href="https://www.linkedin.com/in/srudenko/">LinkedIn</a></nav>
+  </footer>
+</body>
+</html>
