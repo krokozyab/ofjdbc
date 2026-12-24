@@ -272,6 +272,7 @@ the SQL are shown as `***` unless you add `WITH VALUES`.
 | `APPROVAL TASKS [state] ['word'] [SINCE '…'] [LAST n] [WITH ASSIGNEES]`, `APPROVAL TASK n` | approval tasks | 5 |
 | `FEATURES`, `BUSINESS EVENTS`, `ENDPOINTS`, `FLEXFIELD DEPLOYMENT` — `['pattern'] [ALL]` | configuration | 6 |
 | `SEARCH 'word' [IN FUSION\|REST\|RODS\|DUCK]` | names holding a word in every schema | 8 |
+| `REFRESH BIP ['/folder'] [FULL]`, `BIP SEARCH 'text'` | which BI Publisher reports use a table or a column | [reference](bip_catalog.md) |
 | `SHOW STATUS`, `SHOW LAST QUERY [WITH VALUES]` | the connection's sources; whether the last query read all its rows | 8 |
 
 Related: `USER ACCESS 'user'` (roles and data access), `PROFILE 'pattern'`, `LOOKUP 'type'`, `VALUESET code`,
@@ -281,6 +282,7 @@ Related: `USER ACCESS 'user'` (roles and data access), `PROFILE 'pattern'`, `LOO
 
 | Message (shortened) | Meaning and what to do |
 |---|---|
+| `Several commands were sent as one statement …` | Run the text as a script (DBeaver: Option+X on macOS, Alt+X elsewhere, with nothing selected), or one command at a time. |
 | `IMPORT ERRORS …: no rejected rows in …` | The import had no errors, or its rows were corrected, imported again or purged. Check the request with `ESS REQUEST id` and its log with `ESS LOG id`. |
 | `IMPORT ERRORS …: request N is not in the ESS history` | The request was purged or the id is not a request: only interface rows carrying the id were looked for. |
 | `IMPORT ERRORS …: X could not be read` | The user may not read that interface; the others were read. |

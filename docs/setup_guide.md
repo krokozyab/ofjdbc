@@ -5,13 +5,14 @@ This guide provides detailed instructions for setting up the OFJDBC driver in yo
 ## 🛠 Prerequisites
 
 - **Oracle Fusion Access:** Valid credentials with access to Oracle Fusion reporting (via WSDL).
-- **JDK/JRE:** A Java 8 (or later) runtime installed on your machine.
+- **JDK/JRE:** Java 11 or later. DBeaver and IntelliJ IDEA bring their own.
 - **IDE:** A JDBC-compliant tool like DBeaver, DbVisualizer, or IntelliJ IDEA.
 
 ## 📝 Installation
 
 1.  **Download the Driver:**
-    Download the latest version (`orfujdbc-1.0-SNAPSHOT.zip`) from the [Releases page](https://github.com/krokozyab/ofjdbc/releases).
+    Download the latest version (`orfujdbc-1.0-SNAPSHOT.jar`) from the [Releases page](https://github.com/krokozyab/ofjdbc/releases).
+    `ofjdbc-demo.db` in the same release is only for the [Training Project](training_demo.md): a fictional company to learn on, without a Fusion account.
 
 2.  **Setup Fusion Reports:**
     Download the four files and upload them into the `/Shared Folders/Custom/Financials` folder of your Fusion instance (Catalog → **Upload**), data models first: [DM_ARB.xdmz](https://github.com/krokozyab/ofjdbc/raw/master/otbireport/DM_ARB.xdmz), [DM_ARB2_V3.xdmz](https://github.com/krokozyab/ofjdbc/raw/master/otbireport/DM_ARB2_V3.xdmz), [RP_ARB.xdoz](https://github.com/krokozyab/ofjdbc/raw/master/otbireport/RP_ARB.xdoz), [RP_ARB2_V3.xdoz](https://github.com/krokozyab/ofjdbc/raw/master/otbireport/RP_ARB2_V3.xdoz).
@@ -25,8 +26,10 @@ This guide provides detailed instructions for setting up the OFJDBC driver in yo
 3.  **Driver Settings:**
     *   **Class Name:** `my.jdbc.wsdl_driver.WsdlDriver`
     *   **Library:** Select the JAR file you saved.
-    *   **URL TEMPLATE (not shown on screenshot):** `jdbc:wsdl://{host}/{database}` — in the connection, **Database** is the catalog folder of the reports (`/Custom/Financials`), and may be left empty for that folder.
-        A driver set up earlier with `jdbc:wsdl://{host}/xmlpserver/services/ExternalReportWSSService?WSDL:{database}` keeps working; switch its template only together with a new driver JAR, older JARs do not read the short form.
+    *   **URL Template (DBeaver, required to connect by Host):** `jdbc:wsdl://{host}/xmlpserver/services/ExternalReportWSSService?WSDL:{database}` — in the connection, **Database** is then the path of the report, `/Custom/Financials/RP_ARB.xdo`.
+        The short template `jdbc:wsdl://{host}/{database}` works too; **Database** is then the catalog folder (`/Custom/Financials`), or empty for that folder.
+
+    <img src="../pics/demo_driver.png" alt="driver settings with the class name and the URL template" width="600"/>
 
     <img src="../pics/setup_1.png" alt="dbeaver setup 1" width="600"/>
     <img src="../pics/setup_2.png" alt="dbeaver setup 2" width="600"/>
@@ -60,7 +63,9 @@ This guide provides detailed instructions for setting up the OFJDBC driver in yo
 3.  **`ORA-00942` / `ORA-00904`** — the error lists the tables of your query and the names it knows that are close to the one you wrote, from the local metadata cache. `FIND FUSION TABLE '%part%'` and `FIND FUSION COLUMN 'NAME'` search further.
 4.  **A query stops after 120 seconds** — it is not sent again, and the message says how to make it faster. To wait longer, add `-Dofjdbc.http.readTimeout=600` on a line after `-vmargs` in `dbeaver.ini`, or set `OFJDBC_HTTP_READ_TIMEOUT=600`.
 5.  **DBeaver hangs, Cancel does nothing** — tasks in the **Background Tasks** view stay at *Cancel Requested* (a table's data, *Background parsing job*, *Loading … Columns*). This is a lock inside DBeaver itself (seen in 26.3): the SQL editor's query analysis and a data read wait on each other while DBeaver loads a table's columns; the driver is not involved and only a restart of DBeaver ends it. It is most likely right after the metadata cache was cleared, while columns still come from Fusion. To avoid it: **Window → Preferences** (macOS: **DBeaver → Settings**) → **Editors → SQL Editor → Code Editor**, group **Query Analysis**, untick **Read database table/columns for semantic analysis**. The editor then no longer reads columns while you type; if **Code Completion → Completion engine** is *Semantic*, set it to *Legacy* or *Combine proposals* so that tables and columns are still completed.
-6.  **`HELP`** lists every driver command with an example; `HELP DUCK` or `HELP JOIN KEYS` shows one area or command.
+6.  **`Several commands were sent as one statement`** — run the text as a script: Option+X on macOS, Alt+X elsewhere, with nothing selected.
+7.  **`authType '…' is not known`** — a typo in the setting: use `BASIC`, `BEARER`, `BROWSER` or `OAUTH`.
+8.  **`HELP`** lists every driver command with an example; `HELP DUCK` or `HELP JOIN KEYS` shows one area or command.
 
 ## 💡 Tips for DBeaver Users
 

@@ -94,21 +94,36 @@ ORDER BY journalHeaderId, journalLineNumber;
 
 | Part | What is sent to Oracle |
 |---|---|
-| `SELECT` | Fields, `*`, `COUNT(*)`, aliases |
+| `SELECT` | Fields, `*`, aliases; `COUNT(*)`, `COUNT([DISTINCT] field)`, `SUM`, `AVG`, `MIN`, `MAX`; `SELECT DISTINCT` |
+| `GROUP BY` | Fields; sorting by a total, its name or its column number too |
 | `WHERE` | Conditions joined by `AND`: text fields `=` and `IN`; numbers and dates also `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`. A date is `DATE '2026-12-01'`, `'2026-12-01'` or `TO_DATE('2026-12-01', 'yyyy-mm-dd')`. Oracle's `ROWNUM <= n` works too |
 | `ORDER BY`, `OFFSET`, `FETCH FIRST n ROWS ONLY` | As written |
 | Parameters (`?`) | `setString`, `setInt`, `setLong`, `setBigDecimal`, `setDate` |
 
-Anything else in the query — a function, `OR`, `LIKE`, `<>`, a join, `GROUP BY`, a condition on a date-time field —
-does not go to Oracle: the query runs in DuckDB (section 4), and the conditions Oracle takes still go to Oracle.
+Totals are calculated by Oracle, so only the result is read:
+
+```sql
+SELECT periodName, COUNT(*), SUM(accountedDr) AS total
+FROM RODS.journalLinesExtract
+GROUP BY periodName
+ORDER BY total DESC;
+```
+
+Anything else in the query — a function, `OR`, `LIKE`, `<>`, a join, `HAVING`, `LIMIT`, `MIN`/`MAX` of text, grouping by a
+date with time, a condition on a date-time field — does not go to Oracle: the query runs in DuckDB (section 4), and the conditions Oracle takes still go to Oracle.
 
 - **`*`.** It gives the fields everyone can read. Fields Oracle marks as readable only within their module, and
   translatable fields, are read only when you name them. Fields of types the driver does not read yet (objects,
   lists) are left out; the view's comment lists them.
+- **True/false fields.** Oracle breaks off its answer when such a field holds a value other than its two (seen in
+  `subledgerEventSourceList`). `SELECT *` is then read again without the true/false fields, and a warning names them; a
+  query that names such a field gets an error saying which to leave out.
+- **Dates** are compared by whole days: Oracle may keep a time of day in a date field that it does not show.
 - **Types.** Numbers keep every digit. A date-time field is text in the form Oracle gives it (`2026-12-07T10:20:30Z`);
   in a query DuckDB runs it is a `TIMESTAMP WITH TIME ZONE`.
 - **`ROWNUM` and `ORDER BY`** together are refused: Oracle numbers rows before it sorts them, so the rows would
-  differ. Write `ORDER BY … FETCH FIRST n ROWS ONLY`.
+  differ. Write `ORDER BY … FETCH FIRST n ROWS ONLY`. `ROWNUM` beside a condition that does not go to Oracle is refused
+  too, as it would number the rows before that condition: write `LIMIT n`.
 
 ### How SQL becomes BQL and JSON
 
@@ -175,7 +190,7 @@ How each part maps:
 | A text or number value, or `?` | a BQL parameter (`:s1` for a value written in the SQL, `:p1` for a `?`), its value in `parameters` — text as a JSON string, a number as a JSON number with every digit. Values never go into the BQL text |
 | A date value | written as `DATE 'yyyy-mm-dd'` into the BQL: Oracle takes a date in no parameter form. Only that exact form is written; any other text is refused before sending |
 | `ORDER BY` | as written; with none, the driver orders by a key of the view the result has, so pages do not overlap |
-| Paging | `FETCH FIRST n ROWS ONLY` for the first page, `OFFSET n ROWS FETCH NEXT m ROWS ONLY` for the next ones; `n` is the page size (`rodsPageSize`), at least a page even for a smaller `FETCH` |
+| Paging | `FETCH FIRST n ROWS ONLY` for the first page; the next ones start after the last key read, or use `OFFSET n ROWS FETCH NEXT m ROWS ONLY`; `n` is the page size (`rodsPageSize`), at least a page even for a smaller `FETCH` |
 | `COUNT(*)` | `COUNT(*) AS rowCount`, type `int64` |
 | `ROWNUM <= n` | `FETCH FIRST n ROWS ONLY` |
 
@@ -187,7 +202,7 @@ And back, from JSON to rows:
   `true`/`false`.
 - A key the request did not ask for is an error: the rows would not match the columns.
 
-What BQL does not take (`OR`, `LIKE`, functions, joins, `GROUP BY`, …) is not translated: that part of the query
+What the driver does not translate (`OR`, `LIKE`, functions, joins, `HAVING`, …) stays out of the BQL: that part of the query
 runs in DuckDB after the read (section 4). `EXPLAIN RODS` shows the request without sending it, `SHOW LAST BQL` the
 last one sent with Oracle's answer status; both mask values as `***` unless `WITH VALUES`.
 
@@ -258,8 +273,9 @@ Oracle; DuckDB then does the rest. Amounts (`big-decimal` fields) are text there
 
 ## 5. Large results and speed
 
-- **Page by page.** Rows come in pages (`rodsPageSize`, 5000 by default) as you read them: a DBeaver export writes
-  the file as it goes, and nothing large is held in memory. A larger "Rows per fetch" in DBeaver's export is taken as
+- **Page by page.** Rows come in pages as you read them: the first of `rodsPageSize` rows (5000 by default), the next ones
+  of up to 50,000 rows, fewer when many fields are read. A DBeaver export writes
+  the file as it goes, with one page held in memory at a time. A larger "Rows per fetch" in DBeaver's export is taken as
   the page size.
 - **No silent cut.** A result that may be incomplete is an error, never a short result passed for whole.
   `SHOW LAST QUERY` tells whether the last query read every row it asks for.
@@ -268,7 +284,7 @@ Oracle; DuckDB then does the rest. Amounts (`big-decimal` fields) are text there
   date, a period or a key range, and read the fields you need rather than `*`.
 - **Small `FETCH`.** The driver always asks Oracle for at least a page and keeps the rows you asked for: for a very
   small `FETCH` Oracle chose a far slower plan.
-- **`COUNT(*)`** runs in Oracle; on large views it can take half a minute.
+- **Totals** (`COUNT`, `SUM`, `GROUP BY`, …) run in Oracle; on large views they can take half a minute.
 
 ## 6. Commands
 
@@ -288,7 +304,7 @@ Oracle; DuckDB then does the rest. Amounts (`big-decimal` fields) are text there
 |---|---|---|
 | `rods` | `off` | `on`, `only` (section 2) |
 | `rodsPod` | — | The pod of the environment ([Finding rodsPod](#finding-rodspod)) |
-| `rodsPageSize` | `5000` | Rows one request asks for (at most 20000); a page over 8 MB is asked again with half |
+| `rodsPageSize` | `5000` | Rows the first request asks for (at most 20000); a page over 32 MB is asked again with half |
 | `rodsMaxRows` | none | Most rows one query may read; past it the query is an error |
 | `ssoTimeout` | `300` | Seconds a login window waits |
 
@@ -312,4 +328,6 @@ query brings that same window back for a login, then minimizes it again. The win
 | *BOSS did not answer in time* (HTTP 504) | Narrow the query (date, period, key range) or read fewer fields |
 | *a part of a result is refused* | Add `ORDER BY` on the view's key with its fields selected, narrow the query, or add `FETCH FIRST n ROWS ONLY` |
 | *the browser is logged in as another user* | Log in, in the RODS window, as the connection's user |
+| *the answer … breaks off or is damaged … at a true/false field* | Leave the fields it names out of the query |
+| *ROWNUM beside a condition BOSS does not evaluate* | Write `LIMIT n` instead of `ROWNUM` |
 | *did not finish within … s* | The login window waited `ssoTimeout`; run the query again and log in |

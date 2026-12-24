@@ -34,7 +34,7 @@ jdbc:wsdl://your-instance.oraclecloud.com/xmlpserver/services/ExternalReportWSSS
 2. Navigate to **Main** tab
 3. Add `?authType=BROWSER` to the **JDBC URL** field
 4. **Leave Username and Password fields empty** (they're not needed for SSO)
-5. **Check "Save password"** checkbox (saves session cookies)
+5. **Check "Save password"** checkbox, so that DBeaver does not ask for them (the login itself is kept in the browser profile, not in DBeaver)
 6. Click **Driver Settings** to verify driver is loaded
 7. Click **OK**
 
@@ -56,7 +56,7 @@ After changing authentication type:
 ## How It Works
 
 1. **Connect**: Click "Connect" in DBeaver
-2. **Browser Opens**: Chrome/Chromium launches automatically
+2. **Browser Opens**: Chrome, Chromium or Edge launches automatically
 3. **SSO Login**: Complete authentication in browser (MFA, SSO provider, etc.)
 4. **Token Extracted**: Driver extracts JWT token from browser
 5. **Browser Closes**: Browser closes automatically after successful login
@@ -75,21 +75,17 @@ After changing authentication type:
 | **SSO Provider** | ❌ No | ✅ Yes (SAML, OAuth) |
 | **Password Storage** | In DBeaver | Not needed |
 | **Session Persistence** | No | ✅ Yes (cookies) |
-| **Browser Required** | No | ✅ Yes (Chrome/Chromium) |
+| **Browser Required** | No | ✅ Yes (Chrome, Chromium or Edge) |
 | **Setup Complexity** | Simple | Moderate |
 
 ---
 
 ## Requirements
 
-### Chrome/Chromium Browser
+### Chrome, Chromium or Edge
 
-Browser-based authentication requires Chrome or Chromium installed on your system.
-
-**Automatic Detection**:
-- macOS: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
-- Windows: `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe`
-- Linux: `/usr/bin/google-chrome`, `/usr/bin/chromium`
+Browser-based authentication needs one of them installed. The driver looks in their default locations, Chrome first; on
+Windows Edge is always present, so nothing has to be installed there.
 
 **Custom Chrome Path** (if not auto-detected):
 ```bash
@@ -143,12 +139,12 @@ export OFJDBC_USE_TEMP_PROFILE=true
 Default timeout is 300 seconds (5 minutes). To change:
 
 ```bash
-export OFJDBC_SSO_TIMEOUT_SECONDS=600  # 10 minutes
+export OFJDBC_SSO_TIMEOUT=600  # 10 minutes
 ```
 
-Or in Java:
+Or in the URL (`&ssoTimeout=600`), in DBeaver's Driver properties (`ssoTimeout`), or in Java:
 ```java
-System.setProperty("ofjdbc.ssoTimeoutSeconds", "600");
+System.setProperty("ofjdbc.ssoTimeout", "600");
 ```
 
 ---
@@ -157,7 +153,7 @@ System.setProperty("ofjdbc.ssoTimeoutSeconds", "600");
 
 ### Browser Doesn't Open
 
-**Symptom**: Connection fails with "Failed to launch Chrome browser"
+**Symptom**: Connection fails with "No Chrome, Chromium or Microsoft Edge found" or "Chrome did not start"
 
 **Solutions**:
 1. **Install Chrome/Chromium**:
@@ -180,13 +176,11 @@ System.setProperty("ofjdbc.ssoTimeoutSeconds", "600");
 
 1. **Check Timeout**: Increase timeout if SSO login takes longer:
    ```bash
-   export OFJDBC_SSO_TIMEOUT_SECONDS=600
+   export OFJDBC_SSO_TIMEOUT=600
    ```
 
-2. **Verify Token Extraction**: Check logs for:
-   ```
-   INFO - Successfully extracted token from localStorage
-   ```
+2. **Check where the login ends**: it must end on a page of your Fusion host. The driver takes the token only there, over
+   HTTPS. If your organization starts the login on another address, set `OFJDBC_SSO_LOGIN_URL`
 
 3. **Restart DBeaver**: Close DBeaver completely and restart
 
@@ -217,13 +211,10 @@ System.setProperty("ofjdbc.ssoTimeoutSeconds", "600");
 
 **Solution**: Old Chrome processes not closing properly.
 
-1. **Kill Chrome processes**:
+1. **Close the login windows the driver opened.** On macOS and Linux you can also end them by their profile, which leaves
+   your own Chrome alone:
    ```bash
-   # macOS/Linux
-   pkill -f "remote-debugging-port"
-
-   # Windows
-   taskkill /F /IM chrome.exe
+   pkill -f "\.ofjdbc/chrome-profile"
    ```
 
 2. **Restart DBeaver**
@@ -278,13 +269,13 @@ rm -rf ~/.ofjdbc/chrome-profile/
 2. Browser connects to Oracle Fusion SSO (HTTPS)
 3. You authenticate via your organization's identity provider
 4. Browser receives JWT token from Oracle Fusion
-5. Driver extracts token from browser local storage
+5. Driver takes the token from the Fusion page, only on your Fusion host and over HTTPS
 6. Browser closes
 7. Driver uses token for JDBC authentication
 
 **Security Notes**:
 - ✅ All communication over HTTPS
-- ✅ Token extracted via Chrome DevTools Protocol (local)
+- ✅ Token taken via Chrome DevTools Protocol, on your computer only. On macOS and Linux it runs over a private pipe, with no network port; on Windows it uses a random local port while the login window is open
 - ✅ No credentials sent to third parties
 - ✅ Driver runs entirely on your machine
 
@@ -333,7 +324,7 @@ import java.sql.*;
 public class FusionSsoExample {
     public static void main(String[] args) throws SQLException {
         // Set custom SSO timeout (optional)
-        System.setProperty("ofjdbc.ssoTimeoutSeconds", "600");
+        System.setProperty("ofjdbc.ssoTimeout", "600");
 
         String url = "jdbc:wsdl://fa-xyz.oraclecloud.com/xmlpserver/services/ExternalReportWSSService?WSDL:/Custom/Financials/RP_ARB.xdo?authType=BROWSER";
 
@@ -361,9 +352,9 @@ public class FusionSsoExample {
 
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
-| `OFJDBC_CHROME_PATH` | String | Auto-detect | Custom path to Chrome/Chromium executable |
+| `OFJDBC_CHROME_PATH` | String | Auto-detect | Path of the Chrome, Chromium or Edge executable |
 | `OFJDBC_SSO_LOGIN_URL` | String | `https://<host>` | Custom SSO login URL |
-| `OFJDBC_SSO_TIMEOUT_SECONDS` | Integer | `300` | Authentication timeout in seconds |
+| `OFJDBC_SSO_TIMEOUT` | Integer | `300` | Authentication timeout in seconds |
 | `OFJDBC_USE_TEMP_PROFILE` | Boolean | `false` | Use temporary Chrome profile (no session persistence) |
 
 ---
@@ -372,7 +363,7 @@ public class FusionSsoExample {
 
 ### Q: Do I need to install Chrome if I already have Edge/Firefox?
 
-**A**: Yes, currently only Chrome and Chromium are supported for SSO authentication due to Chrome DevTools Protocol requirements.
+**A**: Edge is enough. With Firefox or Safari alone, install Chrome, Chromium or Edge.
 
 ### Q: Can I use SSO and Basic auth on the same machine?
 
@@ -382,7 +373,7 @@ public class FusionSsoExample {
 
 ### Q: How long do SSO sessions last?
 
-**A**: Session duration depends on your Oracle Fusion token expiration policy (typically 8-24 hours). Check with your Fusion administrator.
+**A**: As long as your Fusion environment and identity provider allow, often a few hours. The driver renews the token while the session lasts and opens the login again when it has ended.
 
 ### Q: Does SSO work with VPN/Proxy?
 
@@ -413,4 +404,4 @@ public class FusionSsoExample {
 
 ---
 
-**Last Updated**: 2025-12-06
+**Last Updated**: 2026-12-24

@@ -10,9 +10,11 @@ Driver class: my.jdbc.wsdl_driver.WsdlDriver
 JDBC URL: jdbc:wsdl://<host>[/<catalog folder> | /<report>.xdo]  (folder default /Custom/Financials)
           or jdbc:wsdl://<host>/xmlpserver/services/ExternalReportWSSService?WSDL:/<report-path>
 Driver commands: HELP [word] (all commands with examples), CHECK SETUP (driver JAR, login, reports, test query)
-Schemas: FUSION (Oracle SQL), REST (REST resources), DUCK (local DuckDB), OFJDBC (ready-made views), OIC (Oracle Integration)
+Schemas: FUSION (Oracle SQL), REST (REST resources), RODS (Oracle's business object views), DUCK (local DuckDB), OFJDBC (ready-made views),
+         BIP (SQL of BI Publisher reports), OIC (Oracle Integration)
+Training project: jdbc:wsdl://demo, no Fusion account needed (docs/training_demo.md)
 Reports (Catalog → Upload, all four into one folder): otbireport/DM_ARB.xdmz, DM_ARB2_V3.xdmz, RP_ARB.xdoz, RP_ARB2_V3.xdoz
-License: MIT
+License: MIT for the source in this repository, an earlier version; current releases are free prebuilt JARs
 Stack: Kotlin 2.2, JVM 11, Gradle 8.10, embedded DuckDB 2.0
 
 ---
@@ -28,7 +30,7 @@ Stack: Kotlin 2.2, JVM 11, Gradle 8.10, embedded DuckDB 2.0
 7. Reading the Rows
 8. Secured View Mappings
 9. Errors, Retry and Circuit Breaker
-10. Schemas REST, DUCK, OFJDBC and OIC
+10. Schemas REST, RODS, DUCK, OFJDBC, BIP and OIC, training project
 11. Configuration Reference
 12. Build and Test
 
@@ -153,11 +155,12 @@ DM_ARB2_V3 when it finds it next to the connection's report (`jsonReport=false` 
 
     BASIC     user/password, HTTP Basic header
     BROWSER   ?authType=BROWSER: Chrome opens for SSO (MFA included), the driver takes a Fusion JWT,
-              caches it per host and renews it before expiry and on 401; each login uses its own temporary
-              Chrome profile, deleted when its Chrome ends
+              caches it per host and renews it before expiry and on 401; the login's cookies stay in ~/.ofjdbc/chrome-profile
+              (OFJDBC_USE_TEMP_PROFILE=true keeps none); the token is taken only on the Fusion host, over HTTPS
     OAUTH     ?authType=OAUTH: OAuth 2.0 client credentials (ofjdbc.oauth.* / OFJDBC_OAUTH_*), token cached
-              and renewed; custom providers via oauthProviderClass
+              and renewed; the token endpoint must be https; custom providers via oauthProviderClass
     BEARER    a JWT given as the password (no renewal)
+    Any other authType is an error.
 
 ---
 
@@ -235,7 +238,7 @@ Most secured views lack some columns of their table; ORA-00904 then names the vi
 
 ---
 
-## 10. SCHEMAS REST, RODS, DUCK, OFJDBC AND OIC
+## 10. SCHEMAS REST, RODS, DUCK, OFJDBC, BIP AND OIC, TRAINING PROJECT
 
 ### REST (docs/rest_schema.md)
 Fusion REST resources as tables (fscmRestApi by default; `restApi` adds HCM/CRM as REST_HCM, REST_CRM). Queried with
@@ -248,9 +251,9 @@ extraction service (Business Object Services) with BQL, no BI Publisher report f
 the catalog): a new Oracle Fusion feature and Oracle's
 recommended extraction path. Needs authType=BROWSER, `rods=on` (beside the others) or `rods=only`, and `rodsPod`. The
 catalog (views, fields, types, keys) comes from Oracle's business object metadata. A query on one view (fields, *,
-COUNT(*), AND-ed conditions: text = / IN, numbers and dates also < <= > >= BETWEEN IN, ORDER BY, OFFSET/FETCH, ROWNUM)
+COUNT, SUM, AVG, MIN, MAX, GROUP BY, SELECT DISTINCT, AND-ed conditions: text = / IN, numbers and dates also < <= > >= BETWEEN IN, ORDER BY, OFFSET/FETCH, ROWNUM)
 is sent as BQL; anything else runs in DuckDB with the view's own conditions still sent, so RODS joins DUCK, FUSION and
-REST and imports into DUCK (REFRESH reads it again). Rows come page by page (`rodsPageSize`, default 5000); an
+REST and imports into DUCK (REFRESH reads it again). Rows come page by page (first `rodsPageSize`, default 5000, then up to 50,000); an
 incomplete result is an error. Commands: EXPLAIN RODS, SHOW LAST BQL, FIND RODS, DESCRIBE RODS, CHECK SETUP RODS.
 Reads go through a minimized browser window holding the Fusion login (the token relay needs a live session).
 
@@ -268,6 +271,17 @@ Ready-made read-only views: ESS_REQUESTS, ESS_ERRORS, ESS_RUNNING, ESS_LONG_RUNN
 IMPORT_ERRORS, APPROVAL_TASKS, APPROVAL_ERRORS, FEATURES, BUSINESS_EVENTS, ENDPOINTS, FLEXFIELD_DEPLOYMENT,
 ACCOUNTING_PERIODS, LOCKED_USERS, HEALTH_CHECK; DIFF_ views against the environment `compareHost` names; the driver's
 own state (DRIVER_SETTINGS, CACHE_STATUS, FOREIGN_KEYS, JOIN_KEYS, COMMANDS, CONNECTIONS).
+
+### BIP (docs/bip_catalog.md)
+`REFRESH BIP ['/folder'] [FULL]` reads the reports and data models of the BI Publisher catalog (default /Custom) with their
+SQL into the local workspace; `BIP SEARCH 'text'` finds the lines of SQL holding a text and the reports using them. Views
+REPORTS, DATA_MODELS, DATA_SETS, PARAMETERS, TABLE_USES, LOADS, UNREAD. Nothing is written to Fusion.
+
+### Training project (docs/training_demo.md)
+`jdbc:wsdl://demo` opens a local DuckDB database (`ofjdbc-demo.db` from the release, beside the JAR or in ~/.ofjdbc) with
+Fusion's table and column names and a fictional company's data. DEMO.STORIES holds 145 questions with answers and SQL,
+DEMO.LEARNING_PATHS eight lists of them, DEMO.TABLES_WITH_DATA the tables that have rows. `jdbc:wsdl://demo-test` is a second
+environment to compare with. Not an Oracle product.
 
 ### OIC (docs/oic.md)
 Oracle Integration monitoring, read-only. `OIC USE '<address from the browser>'` once per Fusion environment (or the
@@ -295,7 +309,7 @@ retry, circuit breaker, browser) are read once per JVM from system properties or
     history (false), historyMaxRows (1000000), rest (true), restApi (fscmRestApi), restVersion (latest),
     restMaxRows (50000), restMaxParents (200), restMaxRequests (2000), restMaxKeys (1000),
     inferredForeignKeys / nameMatchedForeignKeys / slaForeignKeys (true), compareHost, oicInstance, oicCompareInstance,
-    jsonReport, authType (BROWSER, OAUTH), ssoTimeout, profile (false), prefetchMetadata (false)
+    jsonReport, rods (off), rodsPod, rodsPageSize (5000), rodsMaxRows, authType (BASIC, BEARER, BROWSER, OAUTH), ssoTimeout (300), profile (false), prefetchMetadata (false)
 
     Driver-wide: ofjdbc.http.connectTimeout (30 s), ofjdbc.http.readTimeout (120 s), ofjdbc.http.maxConcurrentRequests (1),
     ofjdbc.retry.*, ofjdbc.circuitBreaker.*

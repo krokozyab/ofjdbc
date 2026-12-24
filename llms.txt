@@ -12,7 +12,7 @@ OFJDBC wraps this SOAP mechanism in a standard JDBC driver. Any tool that speaks
 
 ## Key Features
 
-- **Open source** (MIT license)
+- **Free** — prebuilt JAR in GitHub Releases; the source in this repository (MIT) is an earlier version
 - **No Oracle Client needed** — pure HTTP/SOAP, no OCI, no Instant Client
 - **DBeaver & DataGrip compatible** — schema browser, autocomplete, data export all work
 - **Auth modes** — Basic (user/password), Bearer (JWT), Browser SSO (Chrome CDP with MFA), OAuth 2.0 client credentials for headless jobs
@@ -23,7 +23,8 @@ OFJDBC wraps this SOAP mechanism in a standard JDBC driver. Any tool that speaks
 - **Circuit breaker & retry** — exponential backoff with jitter, fast-fail on service outage
 - **HR secured views** — auto-substitutes HR base tables with row-level security views
 - **Two data models** — `DM_ARB2_V3` (JSON rows, used when present: faster, queries up to ~375 KB) and `DM_ARB` (dbms_xmlgen XML, streamed)
-- **Six schemas** — `FUSION` (Oracle SQL through BI Publisher), `REST` (Fusion REST resources as tables), `RODS` (experimental: Oracle's business object views of Data Extraction rows read through Oracle's extraction service with BQL, not BI Publisher (used only for the catalog); `rods=on`, `rodsPod`; reference `docs/rods_schema.md`), `DUCK` (embedded DuckDB 2.0 workspace: imports, live views, mixed Fusion/REST/local queries, REFRESH, snapshots, DIFF), `OFJDBC` (ready-made views: ESS, approvals, setup checks, environment diffs, HEALTH_CHECK), `OIC` (Oracle Integration monitoring, read-only)
+- **Training project** — `jdbc:wsdl://demo`: a local DuckDB database with Fusion's table and column names and a fictional company's data, 145 questions with answers; no Fusion account, no login; needs `ofjdbc-demo.db` from the release beside the JAR; reference `docs/training_demo.md`
+- **Seven schemas** — `FUSION` (Oracle SQL through BI Publisher), `REST` (Fusion REST resources as tables), `RODS` (experimental: Oracle's business object views of Data Extraction rows read through Oracle's extraction service with BQL, not BI Publisher (used only for the catalog); totals and GROUP BY calculated by Oracle; `rods=on`, `rodsPod`; reference `docs/rods_schema.md`), `DUCK` (embedded DuckDB 2.0 workspace: imports, live views, mixed Fusion/REST/local queries, REFRESH, snapshots, DIFF), `OFJDBC` (ready-made views: ESS, approvals, setup checks, environment diffs, HEALTH_CHECK), `BIP` (reports and data models of the BI Publisher catalog with their SQL; `REFRESH BIP`, `BIP SEARCH 'text'`; reference `docs/bip_catalog.md`), `OIC` (Oracle Integration monitoring, read-only)
 
 ## How It Works
 

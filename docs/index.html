@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oracle Fusion Tooling — SQL, AI and native Oracle access</title>
-<meta name="description" content="Tools for reading Oracle Fusion Cloud: OFJDBC (open-source JDBC driver), ofquack (DuckDB extension, Fusion beside your other sources), ofrag (AI / MCP), Oracle Fusion TNS Proxy (native Oracle endpoint and dblink), and FusionLens (desktop GL client). One BI Publisher backend, read-only SQL.">
+<meta name="description" content="Tools for reading Oracle Fusion Cloud: OFJDBC (free JDBC driver), ofquack (DuckDB extension, Fusion beside your other sources), ofrag (AI / MCP), Oracle Fusion TNS Proxy (native Oracle endpoint and dblink), and FusionLens (desktop GL client). One BI Publisher backend, read-only SQL.">
 <link rel="canonical" href="https://oraclefusionsql.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oraclefusionsql.com/">
@@ -179,11 +179,11 @@
       <div class="top c-ofjdbc"><span class="tag">JDBC · JVM</span><span class="tag">Established</span></div>
       <h3 class="c-ofjdbc">OFJDBC</h3>
       <div class="sub">SQL, support checks and integration monitoring</div>
-      <p>Query Oracle Fusion from DBeaver or any JDBC client, with autocomplete and ER diagrams. Investigate failed imports and processes, compare environments and trace Oracle Integration runs with ready-made views. A local DuckDB workspace keeps results, joins them and exports files; in Airflow or any JVM service it is a data pipeline without a new integration.</p>
+      <p>Query Oracle Fusion from DBeaver or any JDBC client, with autocomplete and ER diagrams. Investigate failed imports and processes, compare environments and trace Oracle Integration runs with ready-made views. A local DuckDB workspace keeps results, joins them and exports files; in Airflow or any JVM service it is a data pipeline without a new integration. No Fusion account yet? A <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md" target="_blank" rel="noopener noreferrer">training project</a> with a fictional company's data runs on your computer.</p>
       <div class="facts">
         <span>Clients</span><span>DBeaver · SQL Developer · DataGrip · Airflow · Java / Kotlin / Scala</span>
         <span>Access</span><span>Read-only in Fusion and OIC</span>
-        <span>Source</span><span>Open source · MIT · on GitHub</span>
+        <span>Source</span><span>Free download · earlier source under MIT on GitHub</span>
       </div>
       <a class="go c-ofjdbc" href="https://github.com/krokozyab/ofjdbc" target="_blank" rel="noopener noreferrer" data-conv="ofjdbc-card">GitHub →</a>
     </div>
@@ -308,7 +308,7 @@
     </div>
     <div class="note">
       <h4>What is published</h4>
-      <p>OFJDBC is open source under MIT — read every line if you want to. The others ship as binary downloads with public documentation, not as source. All of them are ordinary local processes: run one behind your own firewall and watch where it connects, which is your tenant and nothing else. Nothing bundles or copies Oracle software; everything goes through the documented BI Publisher web service.</p>
+      <p>OFJDBC is a free download; the source of an earlier version is on GitHub under MIT. The others ship as binary downloads with public documentation, not as source. All of them are ordinary local processes: run one behind your own firewall and watch where it connects, which is your tenant and nothing else. Nothing bundles or copies Oracle software; everything goes through the documented BI Publisher web service.</p>
     </div>
   </div>
 </div></section>
@@ -332,7 +332,7 @@
     <p>Split it by how your client connects. Anything JDBC-based — DBeaver, SQL Developer, DataGrip, your own JVM code — takes OFJDBC, and that is the shortest path. Anything that goes through the Oracle client instead, or another Oracle database over a link, needs the TNS proxy: SQLcl and python-oracledb are verified there, while Toad and PL/SQL Developer speak the same protocol but have not been tested, so try before you rely on it. For an AI agent exploring the schema: ofrag. For someone who doesn't write SQL: FusionLens.</p></details>
 
   <details><summary><span class="q">Q.06</span> Is it really free?</summary>
-    <p>Mostly. OFJDBC is open source under MIT — free, permanently, source included. The TNS proxy and FusionLens are free binary downloads with no key and no account. ofrag is the exception: it starts on a two-week trial key, so you can try it on your own tenant before deciding whether it belongs in your stack.</p></details>
+    <p>Mostly. OFJDBC is a free download, and the source of an earlier version is on GitHub under MIT. The TNS proxy and FusionLens are free binary downloads with no key and no account. ofrag is the exception: it starts on a two-week trial key, so you can try it on your own tenant before deciding whether it belongs in your stack.</p></details>
 
   <details><summary><span class="q">Q.07</span> How does this compare to commercial Fusion data tools?</summary>
     <p>It is a self-hosted option for ad-hoc SQL and AI access, with no data routed through a vendor's servers, and nothing to buy before you can tell whether it works on your tenant. Commercial products cover more ground — scheduling, transformation, governance, support — and change over time; compare against your own requirements rather than against a claim on this page.</p></details>
@@ -383,7 +383,7 @@
       </ul>
     </div>
   </div>
-  <p>© Oracle Fusion Tooling · built by Sergey Rudenko. OFJDBC and ofquack are open source under MIT;
+  <p>© Oracle Fusion Tooling · built by Sergey Rudenko. ofquack is open source under MIT, OFJDBC publishes the source of an earlier version under MIT;
      the other tools are binary downloads.
      Not affiliated with, endorsed by or supported by Oracle Corporation.
      &ldquo;Oracle&rdquo;, &ldquo;Oracle Fusion Cloud&rdquo;, &ldquo;SQL Developer&rdquo; and &ldquo;SQLcl&rdquo; are trademarks of Oracle and/or its affiliates, used here descriptively.</p>

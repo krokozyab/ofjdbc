@@ -781,6 +781,8 @@ CREATE TABLE DUCK.tasks_monday AS SELECT * FROM OFJDBC.APPROVAL_TASKS;   -- keep
 - **Oracle Integration.** Schema `OIC` shows the Oracle Integration instance of the Fusion environment as views
   (health, errors, incidents, schedules, connections, the chain and the steps of one run, environment comparison). Name
   it once with `OIC USE '<address from the browser>'`. Everything about it is in the [OIC Reference](oic.md).
+- **BI Publisher reports.** Schema `BIP` holds the reports and data models of the BI Publisher catalog with their SQL, once
+  `REFRESH BIP` has read them: see [Search in BI Publisher reports](bip_catalog.md).
 - **Several environments.** A view reads the environment of the connection you query it from: the same
   `OFJDBC.ESS_REQUESTS` shows DEV in the DEV connection and TEST in the TEST one.
 - **Nothing is asked of Fusion** to list the views or their columns; only opening the data reads Fusion. The views

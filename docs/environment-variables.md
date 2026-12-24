@@ -52,12 +52,13 @@ The driver reads its settings from four places. There are two kinds of settings,
 | `restMaxKeys` | `ofjdbc.restMaxKeys` | `OFJDBC_REST_MAX_KEYS` | `1000` | Most keys of a DUCK table or FUSION subquery a join sends with a REST read |
 | `rods` | `ofjdbc.rods` | `OFJDBC_RODS` | `off` | Schema `RODS` (experimental): `on` beside the others, `only` RODS and DUCK alone; needs `authType=BROWSER` |
 | `rodsPod` | `ofjdbc.rodsPod` | `OFJDBC_RODS_POD` | — | The pod of the environment for RODS: the `<pod>` of the Primary audience of Oracle BOSS Cloud ([how to find it](rods_schema.md#finding-rodspod)) |
-| `rodsPageSize` | `ofjdbc.rodsPageSize` | `OFJDBC_RODS_PAGE_SIZE` | `5000` | Rows one RODS request asks for (at most 20000) |
+| `rodsPageSize` | `ofjdbc.rodsPageSize` | `OFJDBC_RODS_PAGE_SIZE` | `5000` | Rows the first RODS request asks for (at most 20000); later pages are larger |
 | `rodsMaxRows` | `ofjdbc.rodsMaxRows` | `OFJDBC_RODS_MAX_ROWS` | none | Most rows one RODS query may read; past it the query is an error |
 | `compareHost` | `ofjdbc.compareHost` | `OFJDBC_COMPARE_HOST` | — | The environment the `OFJDBC.DIFF_` views and `host := '@compare'` compare with: its host, or whole parts of its first label such as `test` (open its connection too) ([DUCK Workspace](duck_workspace.md#15-schema-ofjdbc-ready-made-views)) |
 | `oicInstance` | `ofjdbc.oicInstance` | `OFJDBC_OIC_INSTANCE` | — | The Oracle Integration instance of schema `OIC` (the address from the browser, or the instance URL); wins over `OIC USE` ([OIC Reference](oic.md)) |
 | `oicCompareInstance` | `ofjdbc.oicCompareInstance` | `OFJDBC_OIC_COMPARE_INSTANCE` | — | The instance the OIC `_DIFF` views and `DEPLOYMENT_CHECK` compare with; wins over `OIC USE COMPARE` |
-| `authType` | — | — | password | `BROWSER` for SSO, `OAUTH` for OAuth ([below](#oauth-authentication)) |
+| `ssoTimeout` | `ofjdbc.ssoTimeout` | `OFJDBC_SSO_TIMEOUT` | `300` | Seconds a login window waits (Fusion, RODS, OIC) |
+| `authType` | — | — | `BASIC` | `BASIC` user and password, `BEARER` a token as the password, `BROWSER` for SSO, `OAUTH` for OAuth ([below](#oauth-authentication)); another value is an error |
 
 A connection property may also be written with the `ofjdbc.` prefix (`ofjdbc.fetchSize`), as DBeaver's driver
 properties dialog shows it.
@@ -162,6 +163,9 @@ export OFJDBC_OAUTH_SCOPE="<scope of the Fusion application>"
 
 The identity the token represents needs the same BI Publisher access as a user connecting with a password.
 A rejected client fails the connection at once with the endpoint's `error: error_description`.
+
+The token endpoint must be an `https://` address: the client secret goes there. Plain `http://` is accepted only for
+this computer (`localhost`, `127.0.0.1`, `[::1]`), for tests.
 
 ### Custom providers
 

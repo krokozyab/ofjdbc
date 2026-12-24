@@ -19,6 +19,7 @@
 <p align="center">
   <a href="https://github.com/krokozyab/ofjdbc/releases">Download</a> · 
   <a href="#-quick-start">Quick Start</a> · 
+  <a href="#-training-project-try-it-without-fusion">Try it without Fusion</a> · 
   <a href="#pick-a-task">Pick a task</a> · 
   <a href="#how-it-works">How it works</a> ·
   <a href="#-documentation">Documentation</a> ·
@@ -107,6 +108,7 @@ directly from the DBeaver navigator, without writing SQL.
 | Check which accounting periods are open | `OFJDBC.ACCOUNTING_PERIODS` | [Ready-made views](docs/duck_workspace.md#15-schema-ofjdbc-ready-made-views) |
 | Find who changed a supplier | `AUDIT POZ_SUPPLIERS DAYS 7` | [Audit history](docs/support_commands.md#4-audit-who-changed-what) |
 | Compare enabled features in DEV and TEST | `OFJDBC.DIFF_FEATURES` | [Compare environments](docs/duck_workspace.md#15-schema-ofjdbc-ready-made-views) |
+| Find which BI Publisher reports use a table or a column | `REFRESH BIP` once, then `BIP SEARCH 'GL_JE_LINES'` | [Search in reports](docs/bip_catalog.md) |
 | Find how invoice headers and lines join | `JOIN KEYS AP_INVOICES_ALL AP_INVOICE_LINES_ALL` | [Join paths](docs/duck_workspace.md#11-join-keys-and-join-paths) |
 | Follow an invoice through Oracle Integration | `OIC DOCUMENT 'INV-001'` | [Document history](docs/oic.md#5-one-document) |
 | Find the failed step of an OIC run | `OIC STEPS '<instance id>'` | [Run details](docs/oic.md#4-one-run-chain-and-steps) |
@@ -136,11 +138,26 @@ directly from the DBeaver navigator, without writing SQL.
 | QA and Release Management | Compare environments and identify configuration changes after updates |
 | Data Engineer | Extract data, combine sources locally and export to Parquet or CSV |
 
+<a name="training-project"></a>
+
+## 🎓 Training Project: Try It Without Fusion
+
+No Fusion account at hand, or new to its tables? Connect to `demo`: a local DuckDB database with the same table and column structure as Fusion and a fictional company's linked data across Financials, Supply Chain, HR and Payroll, plus 145 questions with answers and SQL, arranged in eight learning paths. No login, no network. It is an independent project, not an Oracle product.
+
+1. Put `ofjdbc-demo.db` from the same [release](https://github.com/krokozyab/ofjdbc/releases) beside the driver JAR.
+2. In DBeaver's driver settings set the **URL Template** (required): `jdbc:wsdl://{host}/xmlpserver/services/ExternalReportWSSService?WSDL:{database}`
+3. Create a connection with host `demo`, database `/Custom/Financials/RP_ARB.xdo`, and no user or password.
+
+<img src="pics/demo_driver.png" alt="DBeaver driver settings with the URL template" width="420"/> <img src="pics/demo_connection.png" alt="DBeaver connection to the training project" width="520"/>
+
+👉 [**Training Project Guide**](docs/training_demo.md)
+
 ## 🚀 Quick Start
 
 ### 1. Download the JAR
-Download the latest prebuilt JDBC driver (`orfujdbc-x.x.jar`) from
-[GitHub Releases](https://github.com/krokozyab/ofjdbc/releases).
+Download the latest prebuilt JDBC driver (`orfujdbc-1.0-SNAPSHOT.jar`) from
+[GitHub Releases](https://github.com/krokozyab/ofjdbc/releases). It needs Java 11 or later (DBeaver brings its own).
+`ofjdbc-demo.db` in the same release is only for the [training project](#-training-project-try-it-without-fusion).
 
 The binary release contains the latest available functionality.
 See [Source code and licensing](#source-code-and-licensing)
@@ -174,6 +191,7 @@ In DBeaver, create a JDBC driver, add the downloaded JAR under Libraries, then e
 | Setting | Value |
 |---|---|
 | **JDBC URL** | `jdbc:wsdl://<host>/Custom/Financials` — the catalog folder you uploaded the reports to (`jdbc:wsdl://<host>` alone means `/Custom/Financials`). The long form `jdbc:wsdl://<host>/xmlpserver/services/ExternalReportWSSService?WSDL:/Custom/Financials/RP_ARB.xdo` keeps working. |
+| **URL Template** (DBeaver, to connect by Host) | `jdbc:wsdl://{host}/xmlpserver/services/ExternalReportWSSService?WSDL:{database}`, with `/Custom/Financials/RP_ARB.xdo` as the connection's Database |
 | **Driver Class** | `my.jdbc.wsdl_driver.WsdlDriver` |
 | **Authentication** | Fusion Username & Password, Browser SSO with MFA (`?authType=BROWSER`), **or** OAuth 2.0 client credentials for headless jobs (`?authType=OAUTH`, see [OAuth](docs/environment-variables.md#oauth-authentication)) |
 
@@ -189,7 +207,9 @@ Run `CHECK SETUP` in the SQL editor. It answers with one row per step — the dr
 👉 [**Full Setup Guide with Screenshots**](docs/setup_guide.md)  
 🔐 [**SSO Browser Authentication**](docs/sso_authentication.md)
 
-## Schemas: FUSION, REST, RODS, DUCK, OFJDBC, OIC
+<a name="schemas-fusion-rest-rods-duck-ofjdbc-oic"></a>
+
+## Schemas: FUSION, REST, RODS, DUCK, OFJDBC, BIP, OIC
 
 | Schema | What it gives you | SQL |
 |---|---|---|
@@ -198,9 +218,10 @@ Run `CHECK SETUP` in the SQL editor. It answers with one row per step — the dr
 | `RODS` | Oracle's business object views (Data Extraction) rows read through Oracle's extraction service, not BI Publisher; experimental, `rods=on` ([below](#rods-schema-oracles-own-data-extraction)) | SQL turned into Oracle's BQL; the rest in DuckDB |
 | `DUCK` | Local tables, saved results and file analysis | DuckDB SQL |
 | `OFJDBC` | The driver's ready-made views: scheduled processes, approvals, setup checks, environment comparison ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
+| `BIP` | Reports and data models of your BI Publisher catalog with their SQL, read into the local workspace by `REFRESH BIP` ([reference](docs/bip_catalog.md)) | DuckDB SQL |
 | `OIC` | Oracle Integration monitoring as views, shown once an instance is named ([below](#ready-made-views-schemas-ofjdbc-and-oic)) | DuckDB SQL |
 
-> Fusion, REST, RODS, OFJDBC and OIC are read-only. DUCK tables are local and writable.
+> Fusion, REST, RODS, OFJDBC, BIP and OIC are read-only. DUCK tables are local and writable.
 > Unqualified table names go to Fusion, regardless of the schema selected in DBeaver.
 
 `FUSION.AP_INVOICES_ALL` and `REST.invoices` are different interfaces to the same application: column names, the set of rows and fields you get, and what your roles let you read can differ.
@@ -344,8 +365,8 @@ is used only to read the catalog of views and fields).
 SELECT * FROM RODS.journalLinesExtract WHERE accountingDate >= DATE '2026-12-01';
 ```
 
-Your SQL is turned into Oracle's query language (BQL), which does not match SQL one to one: simple conditions go to
-Oracle, the rest of a query runs locally in DuckDB — so you can still join RODS views with DUCK, Fusion and REST, import
+Your SQL is turned into Oracle's query language (BQL), which does not match SQL one to one: simple conditions, totals and
+`GROUP BY` go to Oracle, the rest of a query runs locally in DuckDB — so you can still join RODS views with DUCK, Fusion and REST, import
 them and `REFRESH` them. `EXPLAIN RODS` shows the BQL a query sends. Setup, what is sent, speed and messages:
 [RODS Schema Reference](docs/rods_schema.md).
 
@@ -402,12 +423,14 @@ In DBeaver set **View/Format → Set … transform → URL** on the link column 
 | Guide | Description |
 |---|---|
 | [Setup Guide](docs/setup_guide.md) | Step-by-step installation with DBeaver screenshots, and what to do when something does not work |
+| [Training Project](docs/training_demo.md) | A fictional company to learn Fusion's tables on, without a Fusion account: setup, learning paths, 145 questions |
 | [SSO Authentication](docs/sso_authentication.md) | Browser-based SSO with MFA support |
 | [DUCK Workspace Reference](docs/duck_workspace.md) | Imports, live views, mixed queries, `REFRESH`, `DECODE`, snapshots and `DIFF`, `HISTORY`, `JOIN KEYS`, schema `OFJDBC` |
 | [REST Schema Reference](docs/rest_schema.md) | Queries and what makes them faster, child resources, finders, imports, settings, messages |
 | [RODS Schema Reference](docs/rods_schema.md) | Oracle's business object views read through Oracle's extraction service: setup, SQL and BQL, joins and imports, large results, commands, messages |
 | [OIC Reference](docs/oic.md) | Oracle Integration monitoring: views, run chains and steps, documents, comparing instances, snapshots |
 | [Links to Fusion Records](docs/deep_links.md) | `deeplink(…)` columns that open the record in Fusion: the 22 kinds of records with a query for each, links of several keys, DBeaver's URL format, rules and messages |
+| [Search in BI Publisher Reports](docs/bip_catalog.md) | `REFRESH BIP`, `BIP SEARCH`, schema `BIP`: which reports and data models use a table or a column |
 | [Troubleshooting and Configuration Commands](docs/support_commands.md) | Import errors, process logs and timelines, audit history, approval tasks, configuration checks |
 | [Environment Variables](docs/environment-variables.md) | All settings, OAuth, DUCK, REST, environment comparison, OIC, query profiler |
 | [Secured Views Mappings](docs/hr_secured_views.md) | HCM secured view reference |

@@ -124,6 +124,10 @@ setting does not lift it.
   ```
 - A `LIMIT` is never applied before a join or a local filter.
 
+**Complete reads.** Pages are read in the order of the resource's key. A row repeated on another page, a page from another place than
+asked, or a row without an attribute that was asked for stops the read with an error, so wrong data is never shown. A
+resource without a key Fusion can sort by is read with a warning when it takes more than one page (500 rows).
+
 **Next result page.** DBeaver runs a statement again for its next page; the rows already read from REST are reused for
 a few minutes (the same time as for Fusion pages), so scrolling does not read REST again.
 
@@ -153,7 +157,8 @@ SELECT f.invoice_id, l.LineNumber
 ```
 
 Other parent sources (a CTE, a subquery reading DUCK, a `FUSION.x` table joined without parentheses) are refused with an
-explanation: import the parents into DUCK first.
+explanation: import the parents into DUCK first. So is a join that would keep children without a listed parent (the child
+on the kept side of a `LEFT`, `RIGHT` or `FULL JOIN`, or an `ANTI JOIN`).
 
 - Children are fetched in batches where supported; speed depends on the resource and data volume.
 - `restMaxParents` (default 200) caps the parents and `restMaxRequests` (default 2,000) the requests of one statement;
@@ -192,6 +197,8 @@ SELECT * FROM REST_FIND('ledgerBalances', 'AccountGroupBalanceFinder',
 - The call is checked before anything is sent: a missing required parameter, an unknown finder or parameter, and a
   value of the wrong type are reported. Types: a number for integer and number, `'yyyy-mm-dd'` or `DATE 'yyyy-mm-dd'`
   for a date, `true`/`false` for a boolean. Values must be constants; other casts are refused.
+- An empty value is refused: Fusion would ignore it and answer every row. An optional parameter you leave out is named
+  in a warning, as Fusion does not filter by it either.
 - Values containing `,` `;` `=` or `"` cannot be passed yet.
 - A finder selects the rows itself: a `WHERE` on top narrows the result locally. The result joins, aggregates and
   imports like any table.
@@ -266,6 +273,12 @@ variable `OFJDBC_<NAME>` (`OFJDBC_REST_MAX_ROWS`, …):
 | `REST GET … failed (400): <Fusion's reason>` | Fusion refused the request; its own reason follows. |
 | `REST.x can only be read through a finder: …` | Use `REST_FIND` with one of the listed finders — the message has an example ([section 4](#4-finders)). |
 | `REST.x has no finder 'f'` / `Finder f of REST.x has no parameter 'p'` | The names listed in the message are the valid ones. |
+| `REST_FIND: the value of P is empty` | Give a value, or read `REST.x` without the finder. |
+| `You must enter at least 3 characters in one of these fields: …` | The resource (`items`) is a search: add a condition on one of the named attributes, `WHERE ItemNumber LIKE '100%'`. |
+| `the request is … characters long` | Too many values in the conditions; shorten the `IN` list. |
+| `REST.x: A 1 came twice` | Fusion repeated rows between pages, usually because data changed during the read; run it again. |
+| `REST.x: REST left A out of a row` | Name the columns you need without `A`. |
+| `REST.x has no unique key REST can sort by` (warning) | Narrow the filter to 500 rows or fewer to be sure the result is complete. |
 | `Finder f of REST.x needs P1, P2` | Give the required parameters; `DESCRIBE REST FINDER x f` shows a call. |
 | `REST_FIND: p is integer in the describe, 'v' is not` | Pass a value of the parameter's type. |
 | `REST.x has N rows matching the filters sent to REST (limit …, setting restMaxRows)` | Add conditions on queryable attributes, a smaller `LIMIT`, or raise `restMaxRows`. |
