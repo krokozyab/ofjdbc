@@ -7,7 +7,7 @@
 
 <p align="center">
   Free. Read-only. No middleware. Your existing SQL client.<br>
-  <strong>No Fusion account? <a href="docs/training_demo.md">Practise on the training database</a>.</strong>
+  <strong>No Fusion account? <a href="https://oraclefusionsql.com/playground/">Try SQL in your browser</a> or <a href="docs/training_demo.md">practise on the full training database</a>.</strong>
 </p>
 
 <p align="center">
@@ -152,6 +152,8 @@ directly from the DBeaver navigator, without writing SQL.
 **No Fusion account? Start practising in minutes.** Explore a fictional company in a local DuckDB database with the same table structure as Fusion, and test yourself on 145 questions with answers and SQL, from Financials to Supply Chain and HR. No login, no network. An independent project, not an Oracle product.
 
 👉 [**Start the training project**](docs/training_demo.md)
+
+Nothing to install: [try 21 of the questions in your browser](https://oraclefusionsql.com/playground/).
 
 ## 🚀 Quick Start
 
