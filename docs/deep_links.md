@@ -75,7 +75,7 @@ The driver does not check which kind of document an id belongs to: a `PO` link f
 
 "By name only": `deeplink(column)` never picks it; write the name. A page that needs a role opens only for users who have it; a link is no permission.
 
-STATUS says how far a link was checked: VERIFIED (the record's page opened on a test environment), KNOWN_ISSUE (the right record, with a message of Fusion's on the page — RECEIPT_ACCTG_DISTRIBUTIONS), ROLE_DEPENDENT (a page of one role — SUPPLIER_POUSER), UNVERIFIED (from Oracle's documentation, not opened record by record).
+STATUS says how far a link was checked: VERIFIED (the record's page opened on a test environment), KNOWN_ISSUE (the right record, with a message of Fusion's on the page — RECEIPT_ACCTG_DISTRIBUTIONS), ROLE_DEPENDENT (a page of one role — SUPPLIER_POUSER), UNVERIFIED (from Oracle's documentation, not opened record by record: AP_PAYMENT, EXPENSE_REPORT, PO, PURCHASE_AGREEMENT, SALES_ORDER, SUPPLIER).
 
 AR_RECEIPT opens the receipt for editing: the page saves what a user with the right changes there. Every other link is a VIEW.
 
@@ -87,7 +87,7 @@ JOIN fun_all_business_units_v b ON b.bu_id = r.org_id
 FETCH FIRST 10 ROWS ONLY
 ```
 
-The columns of both commands: NAME, OBJECT_TYPE, ACTION (VIEW, or EDIT for AR_RECEIPT; set by the driver, never by the query), KEY_NAMES, SOURCE_COLUMNS, URL_PATTERN, STATUS. URL_PATTERN is the link of this connection's host with `${value}` where the id goes, for DBeaver's URL format on an id column (below). For a link of two keys KEY_NAMES and SOURCE_COLUMNS list them in order, separated by `;`, and URL_PATTERN is NULL: a URL format fills one value, so use the `deeplink` column.
+The columns of both commands: NAME, OBJECT_TYPE, ACTION (VIEW, or EDIT for AR_RECEIPT; set by the driver, never by the query), KEY_NAMES, SOURCE_COLUMNS, URL_PATTERN, STATUS. URL_PATTERN is the link of this connection's host with `${value}` where the id goes, for DBeaver's URL format on an id column (below). For a link of several keys KEY_NAMES and SOURCE_COLUMNS list them in order, separated by `;`, and URL_PATTERN is NULL: a URL format fills one value, so use the `deeplink` column.
 
 ### Links of several keys
 
@@ -234,9 +234,9 @@ Other clients show the links as plain text.
 
 ## 4. Rules of the deeplink function
 
-`deeplink(['NAME',] [alias.]column [, column]) [[AS] link_name]`
+`deeplink(['NAME',] [alias.]column [, column …]) [[AS] link_name]`
 
-- The name is one of the names above, in quotes (any case), or left out for a link of one key that is not "by name only" (section 1). Each column is a column, qualified or not; not an expression, a literal or a `?`. A link of two keys takes both, in order.
+- The name is one of the names above, in quotes (any case), or left out for a link of one key that is not "by name only" (section 1). Each column is a column, qualified or not; not an expression, a literal or a `?`. A link of several keys takes them all, in order.
 - The call is a whole item of the select list, optionally followed by a plain name without quotes (with or without `AS`); else the column is NAME_URL. The result's column names must all be different (in any case).
 - Only in one plain SELECT sent to Fusion: joins, LEFT JOIN, WHERE (also with `?` parameters), ORDER BY the source columns, FETCH FIRST and OFFSET are fine.
 - Not with `*` or `alias.*` (name the columns), DISTINCT, GROUP BY, HAVING, aggregates, UNION and other set operations, WITH, subqueries, a second statement, ORDER BY the link (its name or position) or a position past the select list: sort by the id column instead.

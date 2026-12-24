@@ -20,7 +20,7 @@ Some Oracle HCM tables hold personal data that Oracle expects to be read through
 | `HR_DOCUMENTS_OF_RECORD` | `HR_DOR_SECURED_LIST_V` |
 | `HR_DOCUMENTS_OF_RECORD_ARCHIVE` | `HR_DOR_ARCHIVE_SECURED_LIST_V` |
 
-Any other table is left unchanged. Names inside string literals and comments are not replaced, so a query such as `SELECT column_name FROM all_tab_columns WHERE table_name = 'PER_ALL_PEOPLE_F'` asks about the table itself.
+`SELECT * FROM OFJDBC.SECURED_VIEWS` shows the same list from the driver you have installed. Any other table is left unchanged. Names inside string literals and comments are not replaced, so a query such as `SELECT column_name FROM all_tab_columns WHERE table_name = 'PER_ALL_PEOPLE_F'` asks about the table itself.
 
 ## Missing Columns
 

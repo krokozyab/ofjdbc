@@ -49,18 +49,18 @@ The address is kept in your local workspace for this Fusion environment, so ever
 
 ## 2. Schema OIC: the views
 
-Open a view in DBeaver, and the Data tab gives you filters, sorting, grouping and export without writing SQL. Each column has a description: times are UTC, durations are in seconds, and the description says what `DATA_COMPLETE` means. The views are linked for an ER diagram: integrations by code and version, connections by id, and runs by instance id and parent.
+Open a view in DBeaver, and the Data tab gives you filters, sorting, grouping and export without writing SQL. Each column has a description: times are UTC (a schedule's start is in the schedule's own time zone), durations are in seconds, and the description says what `DATA_COMPLETE` means. The views are linked for an ER diagram: integrations by code and version, connections by id, and runs by instance id and parent.
 
 **Start of the day**
 
 | View | What it shows |
 |---|---|
 | `OVERVIEW` | Where to start: active and failed integrations, failed messages, runs in progress, long runs, error groups and health findings of the last 24 hours. Each row has the SQL that shows its rows. |
-| `HEALTH` | What needs a look, from monitoring alone. One row per problem: `ALL_FAILED` and `REPEATED_FAILURES` (ERROR), and `PARTIAL_FAILURE`, `FAILURES` and `LONG_RUNNING` (WARNING). Each row has the last success and error, and how sure it is (`DATA_COMPLETE`, `CONFIDENCE`, `CHECK_REASON`). |
-| `SCHEDULE_HEALTH` | Active schedules that missed their runs (`MISSED_SCHEDULE`), or iCal schedules that ran nothing in the window (`NO_ACTIVITY`, INFO). It reads every schedule, so it takes longer. |
+| `HEALTH` | What needs a look, from monitoring alone. One row per problem: `ALL_FAILED` and `REPEATED_FAILURES` (ERROR), and `PARTIAL_FAILURE`, `FAILURES` and `LONG_RUNNING` (WARNING; a run in progress for over 60 minutes). Each row has the last success and error, and how sure it is (`DATA_COMPLETE`, `CONFIDENCE`, `CHECK_REASON`). |
+| `SCHEDULE_HEALTH` | Active schedules with no run started for two of their intervals (`MISSED_SCHEDULE`), with a run in progress for longer than one interval (`SCHEDULE_OVERRUN`), or with a rule the driver cannot read and no finished run that OIC still keeps (`NO_ACTIVITY`, INFO). It reads every schedule, so it takes longer. |
 | `HEALTH_DETAILED` | `HEALTH`, plus `SCHEDULE_HEALTH`, plus the latest runs of the 20 most failing integrations read one by one. |
 | `RUN_STATISTICS` | Each integration's messages in the last 24 hours, in the 24 hours before, and the daily mean of the week before. Taken from OIC's own counts; nothing is stored. |
-| `SILENT_FAILURES` | Integrations that went quiet without an error: no message in 24 hours where 10 a day came before, or a fall of 90%. A flow fed only on working days reads as quiet on a weekend. |
+| `SILENT_FAILURES` | Integrations that went quiet without an error: no message in 24 hours where 10 a day came before, or a fall of 90% from at least 50 a day. A flow fed only on working days reads as quiet on a weekend. |
 
 **Errors**
 
@@ -77,7 +77,7 @@ Open a view in DBeaver, and the Data tab gives you filters, sorting, grouping an
 | View | What it shows |
 |---|---|
 | `INTEGRATIONS` | Activated integrations with their message counts (received, processed, successful, errors, aborted, success rate) in OIC's default monitoring window (`TIME_WINDOW_HOURS`). |
-| `INSTANCES` | The latest 500 runs of the last day, newest first. Each has its tracking fields (`PRIMARY_`, `SECONDARY_`, `TERTIARY_NAME`/`VALUE`) and its start, end and status. No payloads. |
+| `INSTANCES` | The latest 500 runs of the last day, newest first. Each has its tracking fields (`PRIMARY_`, `SECONDARY_`, `TERTIARY_NAME`/`VALUE`) and its start, end and status. The duration comes only with one run: `OIC INSTANCE '<id>'`. No payloads. |
 | `SCHEDULES` | Schedules of the activated integrations: state, frequency, time zone and start. For an active one, also when its runs last started, finished and succeeded. |
 | `CONNECTIONS` | Connections with adapter, status, address, and the properties that are not secret. Passwords, keys, certificates and security settings are never shown. |
 | `DEPENDENCIES` | What each activated integration reads and calls: one row per endpoint with its connection, adapter and address. |
@@ -94,27 +94,28 @@ CREATE TABLE DUCK.oic_errors_monday AS SELECT * FROM OIC.ERRORS;
 
 ## 3. Commands and table functions
 
-A view uses fixed defaults (mostly the last day). A command or table function takes your own window, integration, status and limit, and OIC applies them as filters.
+A view uses fixed defaults (mostly the last day). A command or table function takes your own window, integration, status and limit, and OIC applies them as filters. `LAST` is 500 unless you give it, and 1000 at most.
 
 | Command | Table function | What it gives |
 |---|---|---|
+| `OIC USE ['address' \| NONE]`, `OIC USE COMPARE ['address' \| NONE]` | | Sets, shows or forgets the instance (section 1) and the one to compare with (section 6) |
 | `OIC INTEGRATIONS [WINDOW 'w']` | `oic_integrations(time_window := '1d')` | Activated integrations with their counts in the window |
 | `OIC INSTANCES [WINDOW 'w'] [CODE 'c'] [STATUS s] [LAST n]` | `oic_instances(time_window := '6h', code := 'MY_FLOW', status := 'FAILED', last := 1000)` | Runs, newest first. Status is `COMPLETED`, `FAILED`, `IN_PROGRESS`, `ABORTED` or `SCHEDULE_WAITING`. |
 | `OIC INSTANCE 'id'` | `oic_instance('id')` | One run with its end and duration |
 | `OIC ERRORS [WINDOW 'w'] [CODE 'c'] [LAST n]` | `oic_errors(time_window := '3d')` | Failed runs with their error |
-| `OIC ERROR GROUPS …` | `oic_error_groups(…)` | Errors grouped, as the view `ERROR_GROUPS` |
+| `OIC ERROR GROUPS [WINDOW 'w'] [CODE 'c'] [LAST n]` | `oic_error_groups(…)` | Errors grouped, as the view `ERROR_GROUPS` |
 | `OIC INCIDENTS [WINDOW 'w']` | `oic_incidents(…)` | As the view `INCIDENTS` |
 | `OIC RECOVERY [WINDOW 'w'] [CODE 'c']` | `oic_recovery(…)` | As the view `RECOVERY` |
 | `OIC HEALTH [WINDOW 'w'] [LONG minutes] [DETAILED]` | `oic_health(time_window := '3d', long_minutes := 30)` | As the view `HEALTH`; `LONG` sets when a run counts as long |
 | `OIC SCHEDULE HEALTH [CODE 'c']` | `oic_schedule_health(…)` | As the view `SCHEDULE_HEALTH` |
-| `OIC SCHEDULES [CODE 'c'] [CONFIG]` | `oic_schedules(…)` | Schedules; `CONFIG` reads the settings alone, without runs |
+| `OIC SCHEDULES [CODE 'c'] [CONFIG]` | `oic_schedules(code := 'MY_FLOW', config_only := true)` | Schedules; `CONFIG` reads the settings alone, without runs |
 | `OIC CONNECTIONS` | `oic_connections()` | Connections, no secrets |
 | `OIC DEPENDENCIES [CODE 'c']` | `oic_dependencies(…)` | Endpoints of each integration |
 | `OIC ENVIRONMENT CHECK` | `oic_environment_check()` | As the view `ENVIRONMENT_CHECK` |
-| `OIC TRACE 'id' [CROSS INSTANCE]` | `oic_trace('id')` | The chain of runs a run belongs to (section 4) |
-| `OIC STEPS 'id' [WITH PAYLOAD]` | `oic_steps('id')` | The steps of one run (section 4) |
-| `OIC FIND 'value'` | `oic_find('value', time_window := '8d')` | Runs whose tracking fields hold a document number (section 5) |
-| `OIC DOCUMENT 'value'` | `oic_document('value')` | A document's whole history (section 5) |
+| `OIC TRACE 'id' [CROSS INSTANCE]` | `oic_trace('id', cross_instance := true)` | The chain of runs a run belongs to (section 4) |
+| `OIC STEPS 'id' [WITH PAYLOAD]` | `oic_steps('id', payload := true)` | The steps of one run (section 4) |
+| `OIC FIND 'value' [WINDOW 'w'] [CODE 'c'] [LAST n]` | `oic_find('value', time_window := '8d')` | Runs whose tracking fields hold a document number (section 5) |
+| `OIC DOCUMENT 'value' [WINDOW 'w'] [CODE 'c'] [LAST n]` | `oic_document('value', time_window := '8d')` | A document's whole history (section 5) |
 | `OIC SNAPSHOT 'name'`, `OIC SNAPSHOTS`, `OIC CHANGES SINCE 'name'` | `oic_snapshots()`, `oic_changes('name')` | Configuration snapshots (section 7) |
 | `OIC REFRESH [MONITORING \| CONFIG \| ALL]` | | The next query reads OIC again (section 8) |
 | `OIC SESSION STATUS` | `oic_session_status()` | As the view `SESSION_STATUS` |
@@ -198,6 +199,8 @@ OIC searches whole words, so a part of a word is not found. When the whole value
 SELECT * FROM oic_document('INV-2026-001234', time_window := '8d') ORDER BY attempt_number, trace_order;
 ```
 
+Both look at the last 3 days unless you give a window, and read up to 1000 runs. `OIC DOCUMENT` follows up to 20 chains; when there are more, a warning says so.
+
 These work only for integrations that track the document number. When tracking holds only a time or a run id, there is nothing to find.
 
 ## 6. Two instances: compare and deploy
@@ -209,7 +212,7 @@ Name a second instance with `OIC USE COMPARE '<address>'`, or with the Driver pr
 | `VERSION_DIFF` | Activated integration versions here and there: `ONLY HERE`, `ONLY THERE` |
 | `CONNECTION_DIFF` | Connections here and there, one row per setting that differs (`HERE_VALUE`, `THERE_VALUE`) |
 | `SCHEDULE_DIFF`, `DEPENDENCY_DIFF` | Schedules and integration endpoints, version with version. When the pairing is not clear, you get one `AMBIGUOUS_VERSION` row. |
-| `DEPLOYMENT_CHECK` | After a deployment, refresh or clone: versions, connections, schedules and endpoints that differ, and addresses pointing elsewhere. WARNING or INFO only, since environments differ on purpose. Filter with `WHERE integration_code = …`. |
+| `DEPLOYMENT_CHECK` | After a deployment, refresh or clone: versions, connections, schedules and endpoints that differ, and addresses pointing elsewhere. WARNING or INFO only, since environments differ on purpose. Filter with `WHERE integration_code = …`; connection rows belong to no integration, so that filter leaves them out. |
 
 A whole object present on one side only is one row. `INTEGRATIONS`, `CONNECTIONS`, `DEPENDENCIES` and `SCHEDULES` also take another instance directly: `OIC INTEGRATIONS INSTANCE '<url>'`, or `oic_integrations(instance := '<url>')`.
 
@@ -227,7 +230,7 @@ A snapshot keeps the configuration (active versions, connection settings, schedu
 
 ## 8. Freshness, limits and completeness
 
-- **Cache.** Monitoring answers are kept for 45 seconds, so several views of one moment ask OIC once. Integrations, schedules and connections change seldom and are kept for 10 minutes. `OIC REFRESH` (monitoring), `OIC REFRESH CONFIG` or `OIC REFRESH ALL` makes the next query read OIC again; the sign-in stays. `OIC STEPS` and `OIC CHANGES SINCE` always read OIC.
+- **Cache.** Monitoring answers are kept for 45 seconds, so several views of one moment ask OIC once. Integrations, schedules and connections change seldom and are kept for 10 minutes. `OIC REFRESH` (monitoring), `OIC REFRESH CONFIG` or `OIC REFRESH ALL` makes the next query read OIC again; the sign-in stays. `OIC STEPS`, `OIC SNAPSHOT` and `OIC CHANGES SINCE` always read OIC.
 - **How much is read.** OIC gives at most about 1000 runs for one query. For more, narrow the window or the integration. A view reads what it needs once, and a `WHERE` you add filters what came back.
 - **`DATA_COMPLETE`** is true only when what was read is enough for the row's conclusion. It is false when a list was cut (`LAST`, or OIC's paging limit), when a read failed, or when a limit of reads was reached; a warning says which. `STATUS UNKNOWN` in `OVERVIEW` means OIC gave too little to say OK.
 - **Times** are UTC. A run's start is when it began, not when its schedule queued it.

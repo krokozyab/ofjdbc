@@ -142,15 +142,9 @@ directly from the DBeaver navigator, without writing SQL.
 
 ## 🎓 Training Project: Try It Without Fusion
 
-No Fusion account at hand, or new to its tables? Connect to `demo`: a local DuckDB database with the same table and column structure as Fusion and a fictional company's linked data across Financials, Supply Chain, HR and Payroll, plus 145 questions with answers and SQL, arranged in eight learning paths. No login, no network. It is an independent project, not an Oracle product.
+**No Fusion account? Start practising in minutes.** Explore a fictional company in a local DuckDB database with the same table structure as Fusion, and test yourself on 145 questions with answers and SQL, from Financials to Supply Chain and HR. No login, no network. An independent project, not an Oracle product.
 
-1. Put `ofjdbc-demo.db` from the same [release](https://github.com/krokozyab/ofjdbc/releases) beside the driver JAR.
-2. In DBeaver's driver settings set the **URL Template** (required): `jdbc:wsdl://{host}/xmlpserver/services/ExternalReportWSSService?WSDL:{database}`
-3. Create a connection with host `demo`, database `/Custom/Financials/RP_ARB.xdo`, and no user or password.
-
-<img src="pics/demo_driver.png" alt="DBeaver driver settings with the URL template" width="420"/> <img src="pics/demo_connection.png" alt="DBeaver connection to the training project" width="520"/>
-
-👉 [**Training Project Guide**](docs/training_demo.md)
+👉 [**Start the training project**](docs/training_demo.md)
 
 ## 🚀 Quick Start
 
