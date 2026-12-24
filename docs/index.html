@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oracle Fusion Tooling — SQL, AI and native Oracle access</title>
-<meta name="description" content="Tools for reading Oracle Fusion Cloud: OFJDBC (free JDBC driver), ofquack (DuckDB extension, Fusion beside your other sources), ofrag (AI / MCP), Oracle Fusion TNS Proxy (native Oracle endpoint and dblink), and FusionLens (desktop GL client). One BI Publisher backend, read-only SQL.">
+<title>Sergey Rudenko: SQL tools for Oracle Database and Oracle Fusion Cloud</title>
+<meta name="description" content="Sergey Rudenko builds database drivers and DuckDB extensions: OFJDBC (JDBC driver for Oracle Fusion), oracle_scanner (Oracle Database from DuckDB without an Oracle client) and ofquack (Oracle Fusion from DuckDB).">
+<meta name="author" content="Sergey Rudenko">
 <link rel="canonical" href="https://oraclefusionsql.com/">
-<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="profile">
 <meta property="og:url" content="https://oraclefusionsql.com/">
-<meta property="og:title" content="Oracle Fusion Tooling">
-<meta property="og:description" content="Read Oracle Fusion Cloud from the tools you already have — JDBC, AI agents, native Oracle clients, or a desktop GL client.">
+<meta property="og:title" content="Sergey Rudenko: SQL tools for Oracle data">
+<meta property="og:description" content="Database drivers and DuckDB extensions for Oracle Database and Oracle Fusion Cloud.">
+<meta property="og:image" content="https://github.com/krokozyab.png?size=400">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Oracle Fusion Tooling">
-<meta name="twitter:description" content="Read Oracle Fusion Cloud from the tools you already have. Four tools, one BI Publisher backend.">
 
 <!-- Google tag (gtag.js) — loaded first, defined before use -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17926107883"></script>
@@ -38,370 +39,240 @@
 
 <style>
   :root{
-    --paper:#f5f0e6; --ink:#1c1a17; --muted:#6d675d; --rule:#d8d0c0; --card:#fbf8f1;
-    --ofjdbc:#b8552e; --ofrag:#6b4fbb; --tns:#2d6a8e; --arrow:#4a6b3e; --lens:#8a6d1f;
-    --ofquack:#8c3b52;
+    --paper:#f5f0e6; --card:#fbf8f1; --ink:#1c1a17; --muted:#655f55; --rule:#d8d0c0;
+    --ofjdbc:#a04521; --scanner:#2d6a8e; --ofquack:#8c3b52;
     --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-    --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  html{scroll-padding-top:55px}
+  body{background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
   .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-  a{color:inherit}
-  code{font-family:var(--mono);font-size:.9em;background:rgba(0,0,0,.05);padding:1px 5px;border-radius:3px}
+  a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--ofjdbc);outline-offset:3px}
+  code{font-family:var(--mono);font-size:.9em}
+  h1,h2,h3{font-family:var(--serif);font-weight:400;text-wrap:balance}
+  h2{font-size:clamp(28px,3.4vw,40px);line-height:1.18}
 
-  /* ---------- top bar ---------- */
-  .bar{border-bottom:1px solid var(--rule);position:sticky;top:0;background:rgba(245,240,230,.94);backdrop-filter:blur(6px);z-index:10}
-  .bar .wrap{display:flex;align-items:center;gap:26px;height:54px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-  .bar b{font-weight:700}
-  .bar nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+  .bar{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--ink)}
+  .bar .wrap{display:flex;align-items:center;gap:26px;height:56px}
+  .bar b{font:400 21px/1 var(--serif)}
+  .bar nav{margin-left:auto;display:flex;gap:22px;font-size:15px}
   .bar nav a{text-decoration:none;color:var(--muted)}
   .bar nav a:hover{color:var(--ink)}
 
-  /* ---------- section furniture ---------- */
-  section{padding:74px 0;border-bottom:1px solid var(--rule)}
-  .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:26px}
-  .lbl b{color:var(--ink)}
-  h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,40px);line-height:1.18;font-weight:400;max-width:22ch}
-  .lede{font-size:17px;color:var(--muted);max-width:66ch;margin-top:16px}
+  .hero .wrap{display:grid;grid-template-columns:1fr 200px;gap:28px 64px;align-items:center;padding-top:80px;padding-bottom:76px}
+  .hero h1{font-size:clamp(38px,5.6vw,66px);line-height:1.08;letter-spacing:-.01em}
+  .hero p{font-size:19px;color:var(--muted);max-width:58ch;margin-top:24px}
+  .hero img{width:200px;height:200px;border-radius:50%}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{display:inline-block;padding:10px 20px;border:1px solid var(--ink);text-decoration:none;font-size:16px}
+  .btn.primary,.btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.primary:hover{background:var(--ofjdbc);border-color:var(--ofjdbc)}
 
-  /* ---------- hero ---------- */
-  .hero{padding:78px 0 66px}
-  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,6.4vw,74px);line-height:1.06;letter-spacing:-.01em;max-width:15ch}
-  .hero h1 em{font-style:italic}
-  .hero p{font-size:19px;color:var(--muted);max-width:60ch;margin-top:26px}
-  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-  .btn{display:inline-block;padding:11px 20px;border:1px solid var(--ink);text-decoration:none;font-family:var(--mono);font-size:13px;letter-spacing:.03em}
-  .btn.primary{background:var(--ink);color:var(--paper)}
-  .btn:hover{background:var(--ink);color:var(--paper)}
-  .meta{margin-top:40px;font-family:var(--mono);font-size:12.5px;color:var(--muted);display:grid;grid-template-columns:max-content 1fr;gap:6px 22px}
-  .meta b{color:var(--ink);font-weight:400}
+  /* Each project is shown by the SQL it makes possible. */
+  .project{border-top:1px solid var(--ink);padding:56px 0}
+  .project .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:start}
+  .project h2{color:var(--c)}
+  .project h3{font-size:22px;line-height:1.3;margin:6px 0 16px}
+  .project p{max-width:60ch;margin-bottom:14px}
+  .project .fine{font-size:15px;color:var(--muted)}
+  .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:20px}
+  .links a{color:var(--c)}
+  pre{font:14px/1.65 var(--mono);background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--c);padding:22px 24px;overflow-x:auto}
+  pre b{font-weight:400;color:var(--c)}
+  pre i{color:var(--muted)}
 
-  /* ---------- chooser ---------- */
-  table{width:100%;border-collapse:collapse;margin-top:26px;font-size:15px}
-  th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
-  th{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:400}
-  td.pick{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
-
-  /* ---------- cards ---------- */
-  .grid{display:grid;grid-template-columns:1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:30px}
-  @media (min-width:860px){ .grid{grid-template-columns:repeat(2,1fr)} .card.wide{grid-column:1/-1} }
-  .card{background:var(--card);padding:26px 24px 24px;display:flex;flex-direction:column}
-  .card .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor}
-  .card h3{font-family:var(--serif);font-size:27px;font-weight:400;margin-bottom:6px}
-  .card .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
-  .card p{font-size:14.5px;color:#3a352e;flex:1}
-  .facts{margin-top:16px;font-family:var(--mono);font-size:11.5px;color:var(--muted);display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}
-  .card a.go{margin-top:16px;font-family:var(--mono);font-size:12.5px;text-decoration:none;border-bottom:1px solid currentColor;align-self:flex-start}
-  .c-ofjdbc{color:var(--ofjdbc)} .c-ofrag{color:var(--ofrag)} .c-tns{color:var(--tns)}
-  .c-arrow{color:var(--arrow)} .c-lens{color:var(--lens)} .c-ofquack{color:var(--ofquack)}
-
-  /* ---------- diagram ---------- */
-  pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.65;background:var(--card);border:1px solid var(--rule);padding:22px;margin-top:26px;overflow-x:auto;color:#3a352e}
-
-  /* ---------- notes ---------- */
-  .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px;margin-top:26px}
-  .note h4{font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-bottom:8px}
-  .note p{font-size:14.5px;color:#3a352e}
-
-  /* ---------- faq ---------- */
-  details{border-bottom:1px solid var(--rule);padding:15px 0}
-  summary{cursor:pointer;font-size:16.5px;list-style:none;display:flex;gap:14px;align-items:baseline}
+  .plain{border-top:1px solid var(--ink);padding:60px 0}
+  .also{margin-top:22px;border-bottom:1px solid var(--rule)}
+  .also div{display:grid;grid-template-columns:230px 1fr;gap:4px 28px;padding:15px 0;border-top:1px solid var(--rule)}
+  .also dt{font:400 21px/1.4 var(--serif)}
+  .also dd{max-width:72ch}
+  .behind{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px}
+  .behind p+p{margin-top:14px}
+  .reading{list-style:none;margin-top:20px}
+  .reading li{padding:8px 0}
+  details{border-bottom:1px solid var(--rule)}
+  details:first-of-type{border-top:1px solid var(--rule);margin-top:22px}
+  summary{cursor:pointer;list-style:none;padding:14px 0;display:flex;gap:20px;font-size:18px}
   summary::-webkit-details-marker{display:none}
-  summary::after{content:'+';margin-left:auto;color:var(--muted);font-family:var(--mono)}
+  summary::after{content:'+';margin-left:auto;font-family:var(--mono);color:var(--ofjdbc)}
   details[open] summary::after{content:'–'}
-  summary .q{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-  details p{font-size:15px;color:#3a352e;margin-top:12px;max-width:78ch}
+  details p{max-width:74ch;padding-bottom:18px}
+  .contact p{max-width:62ch;margin-top:16px}
+  footer{border-top:1px solid var(--ink);padding:28px 0 44px;font-size:14px;color:var(--muted)}
+  footer p{max-width:100ch}
 
-  /* ---------- hire + footer ---------- */
-  .hire h2{max-width:26ch}
-  footer{padding:42px 0 60px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule)}
-  footer a:hover{color:var(--ink)}
-  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:26px;margin-bottom:30px}
-  .fgrid h5{color:var(--ink);font-weight:400;letter-spacing:.07em;text-transform:uppercase;font-size:11.5px;margin-bottom:10px}
-  .fgrid li{list-style:none;margin-bottom:5px}
-  @media (max-width:640px){ section{padding:52px 0} .bar nav{display:none} }
+  @media (max-width:820px){
+    body{font-size:16px}
+    .hero .wrap{grid-template-columns:1fr;padding-top:44px;padding-bottom:48px}
+    .hero img{grid-row:1;width:104px;height:104px}
+    .hero p{font-size:17px}
+    .project,.plain{padding:42px 0}
+    .project .wrap,.behind{grid-template-columns:minmax(0,1fr)}
+    .also div{grid-template-columns:1fr}
+    pre{font-size:12.5px;padding:16px}
+  }
+  @media (max-width:480px){.bar nav{gap:14px;font-size:14px}.bar b{font-size:18px}.wrap{padding:0 20px}}
 </style>
 </head>
 <body>
 
 <div class="bar"><div class="wrap">
-  <b>Oracle Fusion Tooling</b>
-  <nav>
-    <a href="#tools">Tools</a>
-    <a href="#choose">Which one</a>
-    <a href="#backend">How it works</a>
-    <a href="#safety">Safety</a>
-    <a href="#faq">FAQ</a>
-    <a href="#contact">Contact</a>
-  </nav>
+  <b>Sergey Rudenko</b>
+  <nav><a href="#tools">Projects</a><a href="#writing">Writing</a><a href="#contact">Contact</a></nav>
 </div></div>
 
+<main>
 <header class="hero"><div class="wrap">
-  <h1>Read your Oracle Fusion data <em>from the tools you already have.</em></h1>
-  <p>Five tools over one backend: a JDBC driver, an MCP server for AI agents, a native Oracle endpoint your database can link to, a DuckDB extension for joining Fusion to your other data, and a desktop client for accountants. No new platform, no data pipeline, no per-question BI Publisher report.</p>
-  <div class="cta">
-    <a class="btn primary" href="https://github.com/krokozyab/ofjdbc" target="_blank" rel="noopener noreferrer" data-conv="ofjdbc-hero">Get OFJDBC — the flagship</a>
-    <a class="btn" href="/playground/">Try SQL in your browser</a>
-    <a class="btn" href="#choose">Which tool do I need?</a>
-    <a class="btn" href="https://github.com/krokozyab/oracle-fusion-tns-proxy" target="_blank" rel="noopener noreferrer" data-conv="tns-hero">New: native Oracle endpoint</a>
+  <div>
+    <h1>I build tools that open Oracle data to ordinary SQL.</h1>
+    <p>Database drivers and DuckDB extensions, for Oracle Database and for Oracle Fusion Cloud. The three main ones are free, and the quickest way to judge them is to run them.</p>
+    <div class="actions">
+      <a class="btn primary" href="#tools">See the projects</a>
+      <a class="btn" href="/playground/">Try SQL in your browser</a>
+    </div>
   </div>
-  <div class="meta">
-    <span>Author</span><b>Sergey Rudenko · github.com/krokozyab</b>
-    <span>Cost</span><b>Free downloads · ofrag starts on a two-week trial key</b>
-    <span>Backend</span><b>Oracle Fusion Cloud · BI Publisher SOAP</b>
-    <span>Access</span><b>Read-only for SQL · your own Fusion credentials</b>
-  </div>
+  <img src="https://github.com/krokozyab.png?size=400" width="200" height="200" alt="Sergey Rudenko">
 </div></header>
 
-<section id="choose"><div class="wrap">
-  <div class="lbl"><b>§01</b> Decide — pick by the tool you already have open</div>
-  <h2>Four developer surfaces and one desktop client, over the same tenant.</h2>
-  <table>
-    <thead><tr><th>If your stack is…</th><th>Use</th><th>Maturity</th><th>What it gives you</th></tr></thead>
-    <tbody>
-      <tr><td>DBeaver, SQL Developer, DataGrip, JVM code, Airflow</td><td class="pick c-ofjdbc">OFJDBC</td><td class="pick">Established</td><td>Query Fusion, investigate errors, compare environments, trace Oracle Integration runs.</td></tr>
-      <tr><td>Fusion is not the only source — EBS, another database, Parquet or CSV in the same question</td><td class="pick c-ofquack">ofquack</td><td class="pick">New</td><td>All of them open at once, so a reconciliation is one statement.</td></tr>
-      <tr><td>Claude, Gemini, any MCP host</td><td class="pick c-ofrag">ofrag</td><td class="pick">Active</td><td>Semantic search over the schema, SQL validated before it runs.</td></tr>
-      <tr><td>SQLcl, python-oracledb, another Oracle database — or Toad / PL/SQL Developer</td><td class="pick c-tns">Oracle Fusion TNS Proxy</td><td class="pick">New</td><td>A real Oracle listener on <code>1521</code> — including <code>dblink</code> from EBS. Toad and PL/SQL Developer take the same Oracle-client path, not yet tested.</td></tr>
-      <tr><td>Accountants and support who don't write SQL</td><td class="pick c-lens">FusionLens</td><td class="pick">Active</td><td>Desktop GL investigation — pivot, drill, jump into Fusion.</td></tr>
-    </tbody>
-  </table>
+<div id="tools">
+<section class="project" style="--c:var(--ofjdbc)"><div class="wrap">
+  <div>
+    <h2>OFJDBC</h2>
+    <h3>Oracle Fusion Cloud in DBeaver, or any other JDBC client</h3>
+    <p>Fusion Cloud offers no database connection. This driver gives it one: tables with autocomplete, ER diagrams and plain Oracle SQL.</p>
+    <p>It also answers the questions of a support day: why an import failed, what a scheduled process did, how two environments differ, where an integration run stopped.</p>
+    <p class="fine">Read-only. Free download; the source of an earlier version is public under MIT.</p>
+    <div class="links"><a href="https://github.com/krokozyab/ofjdbc" target="_blank" rel="noopener noreferrer" data-conv="ofjdbc-card">OFJDBC on GitHub</a><a href="/playground/">Playground with 21 questions</a><a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md" target="_blank" rel="noopener noreferrer">Training database</a></div>
+  </div>
+<pre><i>-- the table you know, in the client you know</i>
+<b>SELECT</b> invoice_num, invoice_amount
+  <b>FROM</b> ap_invoices_all
+ <b>WHERE</b> invoice_currency_code = 'EUR';
+
+<i>-- why were rows of this import rejected?</i>
+<b>IMPORT ERRORS</b> 1234567;</pre>
 </div></section>
 
-<section id="tools"><div class="wrap">
-  <div class="lbl"><b>§02</b> The tools</div>
-  <div class="grid">
+<section class="project" style="--c:var(--scanner)"><div class="wrap">
+  <div>
+    <h2>oracle_scanner</h2>
+    <h3>Oracle Database from DuckDB, with no Oracle client</h3>
+    <p>A DuckDB extension that speaks Oracle's network protocol itself, in C++. No Instant Client, no ODBC, no Java: installing it is one statement.</p>
+    <p>It reads and writes, inside real transactions. Filters, joins and totals run in Oracle when the answer is certain to be the same, and large tables are read through several sessions at one point in time.</p>
+    <p class="fine">Open source, Apache 2.0. Checked against live Oracle 19c, 23ai and Autonomous Database.</p>
+    <div class="links"><a href="https://duckdb.org/community_extensions/extensions/oracle_scanner" target="_blank" rel="noopener noreferrer" data-conv="scanner-duckdb">On duckdb.org</a><a href="https://github.com/krokozyab/quack-oracle" target="_blank" rel="noopener noreferrer" data-conv="scanner-card">quack-oracle on GitHub</a></div>
+  </div>
+<pre><b>INSTALL</b> oracle_scanner <b>FROM</b> community;
+<b>LOAD</b> oracle_scanner;
 
-    <div class="card">
-      <div class="top c-ofjdbc"><span class="tag">JDBC · JVM</span><span class="tag">Established</span></div>
-      <h3 class="c-ofjdbc">OFJDBC</h3>
-      <div class="sub">SQL, support checks and integration monitoring</div>
-      <p>Query Oracle Fusion from DBeaver or any JDBC client, with autocomplete and ER diagrams. Investigate failed imports and processes, compare environments and trace Oracle Integration runs with ready-made views. A local DuckDB workspace keeps results, joins them and exports files; in Airflow or any JVM service it is a data pipeline without a new integration. No Fusion account yet? A <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md" target="_blank" rel="noopener noreferrer">training project</a> with a fictional company's data runs on your computer, and a <a href="/playground/">part of it</a> right in your browser.</p>
-      <div class="facts">
-        <span>Clients</span><span>DBeaver · SQL Developer · DataGrip · Airflow · Java / Kotlin / Scala</span>
-        <span>Access</span><span>Read-only in Fusion and OIC</span>
-        <span>Source</span><span>Free download · earlier source under MIT on GitHub</span>
-      </div>
-      <a class="go c-ofjdbc" href="https://github.com/krokozyab/ofjdbc" target="_blank" rel="noopener noreferrer" data-conv="ofjdbc-card">GitHub →</a>
-    </div>
+<i>-- 'ora' is the saved connection</i>
+<b>ATTACH</b> 'ora' <b>AS</b> o (<b>TYPE</b> oracle_scanner);
 
-    <div class="card">
-      <div class="top c-ofquack"><span class="tag">DuckDB · SQL</span><span class="tag">New</span></div>
-      <h3 class="c-ofquack">ofquack</h3>
-      <div class="sub">For when Fusion is not the only source</div>
-      <p>A DuckDB extension. Fusion mounts as one catalog in a session that can hold an EBS database, a Parquet file and a spreadsheet at the same time — so reconciling Fusion against EBS is a single <code>SELECT</code> rather than two exports and a manual match. Rows travel the other way too: <code>INSERT … SELECT</code> straight from Fusion into an ordinary Oracle table, with no file in between.</p>
-      <div class="facts">
-        <span>Clients</span><span>DuckDB CLI and UI · DBeaver · Python</span>
-        <span>Joins</span><span>Fusion · Oracle databases · Parquet, CSV, JSON</span>
-        <span>Access</span><span>Read-only against Fusion</span>
-        <span>Source</span><span>Open source · MIT · DuckDB Community Extensions</span>
-      </div>
-      <a class="go c-ofquack" href="https://github.com/krokozyab/ofquack" target="_blank" rel="noopener noreferrer" data-conv="ofquack-card">GitHub →</a>
-      <a class="go c-ofquack" href="https://medium.com/@rudenko.s/oracle-fusion-oracle-ebs-and-your-files-in-one-sql-session-edebb2c04678" target="_blank" rel="noopener noreferrer" data-conv="ofquack-article" style="margin-top:8px">Read the walkthrough →</a>
-    </div>
+<i>-- a Parquet file into an Oracle table</i>
+<b>INSERT INTO</b> o.ITEMS
+<b>SELECT</b> * <b>FROM</b> 'new_items.parquet';</pre>
+</div></section>
 
-    <div class="card">
-      <div class="top c-ofrag"><span class="tag">AI · RAG · MCP</span><span class="tag">Active</span></div>
-      <h3 class="c-ofrag">ofrag</h3>
-      <div class="sub">For LLMs that have never seen your schema</div>
-      <p>An MCP server. A model can write SQL, but it cannot know that <code>AP_INVOICES_ALL</code> exists or that a status flag uses <code>'N'</code>. ofrag gives it semantic search across 25,000+ tables and 500+ REST resources, and checks the SQL against a locally cached schema before anything runs — catching invented tables and columns early.</p>
-      <div class="facts">
-        <span>Hosts</span><span>Claude · Gemini · any MCP client</span>
-        <span>Access</span><span>SQL read-only · REST and ESS tools can write</span>
-        <span>Get it</span><span>Binary release · two-week trial key</span>
-      </div>
-      <a class="go c-ofrag" href="https://github.com/krokozyab/ofrag" target="_blank" rel="noopener noreferrer" data-conv="ofrag-card">GitHub →</a>
-    </div>
+<section class="project" style="--c:var(--ofquack)"><div class="wrap">
+  <div>
+    <h2>ofquack</h2>
+    <h3>Oracle Fusion beside your other data</h3>
+    <p>A DuckDB extension that attaches Fusion as a catalog. A Fusion table, a spreadsheet and a Parquet file meet in one query, and the result goes to a file or a local table.</p>
+    <p>Loaded together with oracle_scanner, it puts Fusion and your own Oracle database, EBS included, into the same statement.</p>
+    <p class="fine">Open source, MIT. Read-only in Fusion. Installed under the name <code>fusion_scanner</code>.</p>
+    <div class="links"><a href="https://duckdb.org/community_extensions/extensions/fusion_scanner" target="_blank" rel="noopener noreferrer" data-conv="ofquack-duckdb">On duckdb.org</a><a href="https://github.com/krokozyab/ofquack" target="_blank" rel="noopener noreferrer" data-conv="ofquack-card">ofquack on GitHub</a></div>
+  </div>
+<pre><b>INSTALL</b> fusion_scanner <b>FROM</b> community;
+<b>LOAD</b> fusion_scanner;
 
-    <div class="card">
-      <div class="top c-tns"><span class="tag">Oracle · TNS/TTC</span><span class="tag">New</span></div>
-      <h3 class="c-tns">Oracle Fusion TNS Proxy</h3>
-      <div class="sub">Binary: <code>oratofusionproxy</code></div>
-      <p>An implementation of Oracle's own wire protocol — TNS, TTC, O5LOGON. Point SQLcl, DBeaver, SQL Developer, ojdbc or python-oracledb at <code>127.0.0.1:1521</code> and Fusion answers like any Oracle database. The reason it exists: a real Oracle instance — EBS R12, a warehouse — can read Fusion over a plain <code>CREATE DATABASE LINK</code>, with no Database Gateway and nothing installed on the database host.</p>
-      <div class="facts">
-        <span>Clients</span><span>SQLcl · DBeaver · SQL Developer · ojdbc · python-oracledb · dblink</span>
-        <span>Verified</span><span>dblink from 19c and from the 23ai/26ai generation</span>
-        <span>Untested</span><span>Toad · PL/SQL Developer — same Oracle-client path</span>
-        <span>Access</span><span>Read-only — writes refused with a real ORA error</span>
-        <span>Get it</span><span>Free binary release</span>
-      </div>
-      <a class="go c-tns" href="https://github.com/krokozyab/oracle-fusion-tns-proxy" target="_blank" rel="noopener noreferrer" data-conv="tns-card">GitHub →</a>
-    </div>
+<i>-- 'fusion' is the saved connection</i>
+<b>ATTACH</b> 'fusion' <b>AS</b> f (<b>TYPE</b> oracle_fusion);
 
-    <div class="card">
-      <div class="top c-lens"><span class="tag">Desktop · GL</span><span class="tag">Active</span></div>
-      <h3 class="c-lens">FusionLens</h3>
-      <div class="sub">For people who don't write SQL</div>
-      <p>A read-only desktop client for GL investigation. Pivot or flatten balances, then drill from any cell into the journal, the SLA line and the source document, with deep links back into the live Fusion page. Credentials live in the OS keychain.</p>
-      <div class="facts">
-        <span>For</span><span>Accountants · controllers · helpdesk · BIP / OTBI devs</span>
-        <span>Access</span><span>Read-only</span>
-        <span>Platform</span><span>macOS · Windows</span>
-        <span>Get it</span><span>Free binary release</span>
-      </div>
-      <a class="go c-lens" href="https://github.com/krokozyab/FL/releases/latest" target="_blank" rel="noopener noreferrer" data-conv="fusionlens-card">Download →</a>
-    </div>
+<i>-- a file on your disk, joined to Fusion</i>
+<b>SELECT</b> *
+  <b>FROM</b> read_csv('list.csv')
+  <b>JOIN</b> f.FND_CURRENCIES_B <b>USING</b> (currency_code);</pre>
+</div></section>
+</div>
 
-    <div class="card" style="justify-content:center">
-      <div class="sub" style="margin-bottom:10px">Not sure which one?</div>
-      <p style="flex:0">Every tool reads the same tenant through the same backend, so the choice is only about the client you already have open. The table above decides it in one line — and switching later costs nothing but a different download.</p>
-      <a class="go" href="#choose">Back to the chooser →</a>
-      <a class="go" href="https://github.com/krokozyab" target="_blank" rel="noopener noreferrer" data-conv="all-repos" style="margin-top:10px">All repositories →</a>
-    </div>
+<section class="plain"><div class="wrap">
+  <h2>Smaller tools for Fusion</h2>
+  <dl class="also">
+    <div><dt><a href="https://github.com/krokozyab/ofrag" target="_blank" rel="noopener noreferrer" data-conv="ofrag-card">ofrag</a></dt><dd>An MCP server that lets Claude, Gemini and other AI assistants find the right Fusion tables and check their SQL before it runs. Starts on a two-week trial key.</dd></div>
+    <div><dt><a href="https://github.com/krokozyab/FL" target="_blank" rel="noopener noreferrer" data-conv="fusionlens-card">FusionLens</a></dt><dd>A desktop client for accountants: from a General Ledger balance down to the journal and its source document, without SQL.</dd></div>
+    <div><dt><a href="https://github.com/krokozyab/oracle-fusion-tns-proxy" target="_blank" rel="noopener noreferrer" data-conv="tns-card">TNS Proxy</a></dt><dd>Makes Fusion answer like an Oracle database on port 1521, so that SQLcl or a database link from EBS can read it.</dd></div>
+  </dl>
+</div></section>
 
+<section class="plain" id="writing"><div class="wrap behind">
+  <div>
+    <h2>What the work is</h2>
+    <p style="margin-top:18px">Oracle's network protocol, written from scratch twice: once as a client inside DuckDB, once as a server that Oracle's own tools connect to.</p>
+    <p>Fusion's 25,000 tables, and knowing which of them answer an accounting question.</p>
+    <p>And the patience to check a result against a live system before calling it right.</p>
+  </div>
+  <div>
+    <h2>Writing</h2>
+    <ul class="reading">
+      <li><a href="https://medium.com/@rudenko.s/oracle-fusion-oracle-ebs-and-your-files-in-one-sql-session-edebb2c04678" target="_blank" rel="noopener noreferrer" data-conv="ofquack-article">Fusion, EBS and your files in one SQL session</a></li>
+      <li><a href="https://www.linkedin.com/pulse/analysis-ad-hoc-sql-query-tools-oracle-fusion-cloud-sergey-rudenko-igaif/" target="_blank" rel="noopener noreferrer">Ad-hoc SQL tools for Oracle Fusion, compared</a></li>
+      <li><a href="https://www.linkedin.com/pulse/bridging-gap-using-open-source-jdbc-driver-oracle-fusion-rudenko-i6cwf/" target="_blank" rel="noopener noreferrer">Bridging the gap with a JDBC driver for Fusion</a></li>
+      <li><a href="https://youtu.be/tCHShFHWbZk" target="_blank" rel="noopener noreferrer">FusionLens, a video demo</a></li>
+    </ul>
   </div>
 </div></section>
 
-<section id="backend"><div class="wrap">
-  <div class="lbl"><b>§03</b> How it works — one backend under all of them</div>
-  <h2>Everything goes through Oracle's own sanctioned read-path.</h2>
-  <p class="lede">There is no undocumented API and no direct database connection to your tenant. Each tool sends SQL to a single universal BI Publisher report and parses what comes back. That is why the tools behave consistently — and why the setup below is done once, not per tool.</p>
-
-<pre class="diagram">   your tool
-   DBeaver · Claude · SQLcl · EBS dblink · FusionLens
-        │
-        ▼
-   OFJDBC   ofrag   Oracle Fusion TNS Proxy   FusionLens
-        │
-        │  SOAP
-        ▼
-   one universal BI Publisher report  (DM_ARB.xdm + RP_ARB.xdo)
-        │
-        ▼
-   Oracle Fusion Cloud tenant</pre>
-
-  <div class="notes">
-    <div class="note">
-      <h4>One-time tenant setup</h4>
-      <p>A BI Publisher developer uploads two report files — <code>DM_ARB.xdmz</code> and <code>RP_ARB.xdoz</code> (for OFJDBC also the faster pair <code>DM_ARB2_V3.xdmz</code> and <code>RP_ARB2_V3.xdoz</code>; see the <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/setup_guide.md" target="_blank" rel="noopener noreferrer" style="border-bottom:1px solid currentColor;text-decoration:none">setup guide</a>), all in the <a href="https://github.com/krokozyab/ofjdbc/tree/master/otbireport" target="_blank" rel="noopener noreferrer" style="border-bottom:1px solid currentColor;text-decoration:none">ofjdbc repository</a> — into a folder you control, typically <code>/Custom/Financials/</code>. Every tool reuses that same report; nothing else is installed in Fusion. If you already run OFJDBC, this step is done.</p>
-    </div>
-    <div class="note">
-      <h4>Your credentials, your session</h4>
-      <p>Each tool authenticates as you (SSO or basic) and runs the report as that account. It sees exactly what your Fusion privileges allow — no service account with wider access, no shared gateway.</p>
-    </div>
-    <div class="note">
-      <h4>What performance depends on</h4>
-      <p>Every query is a report execution: expect hundreds of milliseconds to seconds before the first row, depending on tenant load, result width and row count. Schema browsing is answered from a local cache, so only real queries pay that cost.</p>
-    </div>
-  </div>
+<section class="plain" id="faq"><div class="wrap">
+  <h2>Before you use them</h2>
+  <details><summary>Can any of this change my data?</summary>
+    <p>SQL sent to Fusion through these tools is read-only. The exceptions are deliberate: oracle_scanner writes to an Oracle database when you tell it to, and ofrag has tools for Fusion's REST services and scheduled processes that can write, within the rights of your account.</p></details>
+  <details><summary>Where does my data go?</summary>
+    <p>From your Oracle system to your computer. Nothing passes through servers of mine. If you connect an AI assistant, its provider sees what you send to it.</p></details>
+  <details><summary>What has to be installed in Fusion?</summary>
+    <p>A small BI Publisher report, uploaded once by someone with access to the catalog. OFJDBC, ofquack and the other Fusion tools share it. The <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/setup_guide.md" target="_blank" rel="noopener noreferrer">setup guide</a> has the files and the steps. oracle_scanner needs nothing on the Oracle server.</p></details>
+  <details><summary>Can an EBS database read Fusion over a database link?</summary>
+    <p>Yes, through the TNS Proxy: an ordinary <code>CREATE DATABASE LINK</code>, with nothing installed on the database host. Checked from Oracle 19c and the 23ai generation; older releases have not been tried.</p></details>
+  <details><summary>I have no Fusion account. Can I still try something?</summary>
+    <p>Yes. The <a href="/playground/">playground</a> runs in your browser, and OFJDBC comes with a <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md" target="_blank" rel="noopener noreferrer">training database</a> of a fictional company for DBeaver.</p></details>
 </div></section>
 
-<section id="safety"><div class="wrap">
-  <div class="lbl"><b>§04</b> Safety — stated precisely</div>
-  <h2>What can and cannot change your tenant.</h2>
-  <table>
-    <thead><tr><th>Capability</th><th>Can it modify Fusion?</th><th>Notes</th></tr></thead>
-    <tbody>
-      <tr><td>SQL through any of the tools</td><td class="pick"><b>No</b></td><td>BI Publisher cannot write. DML and DDL are refused before they reach the tenant.</td></tr>
-      <tr><td>ofrag REST tools</td><td class="pick"><b>Yes</b></td><td>Fusion REST APIs support create and update. Bounded by your own permissions — review before enabling in production.</td></tr>
-      <tr><td>ofrag ESS job submission</td><td class="pick"><b>Yes</b></td><td>Submitting a job starts real business processing. Same caveat.</td></tr>
-      <tr><td>Metadata cache</td><td class="pick"><b>No</b></td><td>Held locally. Schema browsing and validation run against it without touching Fusion.</td></tr>
-    </tbody>
-  </table>
-  <div class="notes">
-    <div class="note">
-      <h4>Where your data goes</h4>
-      <p>No data passes through infrastructure operated by me — the tools connect from your machine straight to your tenant. What you then send to an AI or embedding provider you configure is, naturally, seen by that provider. If your organisation has an AI data policy, that is the part to check.</p>
-    </div>
-    <div class="note">
-      <h4>What is published</h4>
-      <p>OFJDBC is a free download; the source of an earlier version is on GitHub under MIT. The others ship as binary downloads with public documentation, not as source. All of them are ordinary local processes: run one behind your own firewall and watch where it connects, which is your tenant and nothing else. Nothing bundles or copies Oracle software; everything goes through the documented BI Publisher web service.</p>
-    </div>
-  </div>
-</div></section>
-
-<section id="faq"><div class="wrap">
-  <div class="lbl"><b>§05</b> Frequently asked</div>
-
-  <details><summary><span class="q">Q.01</span> Can I query Oracle Fusion from an EBS R12 database over a database link?</summary>
-    <p>Yes — that is what the TNS proxy was built for. Your EBS database opens a plain <code>CREATE DATABASE LINK</code> at the proxy and sees Fusion as a remote Oracle server, joins between local and Fusion tables included. No Database Gateway, no <code>dg4odbc</code>, nothing installed on the database host. Verified live from 19c and from the 23ai/26ai generation; older releases are untested.</p></details>
-
-  <details><summary><span class="q">Q.02</span> Do I need to create a BI Publisher report for every query?</summary>
-    <p>No — that is the point. One universal report is installed once per tenant, and every query from every tool reuses it. But that one-time installation is required: without it, nothing here can reach your data.</p></details>
-
-  <details><summary><span class="q">Q.03</span> How fast is it?</summary>
-    <p>Each query is a BI Publisher report execution — typically a few seconds end to end for a small result on a warm cache. Real timings depend on tenant load, how wide the result is, how many rows come back, and network latency. Schema browsing and autocomplete are answered locally and are instant.</p></details>
-
-  <details><summary><span class="q">Q.04</span> Is this safe to run against production?</summary>
-    <p>SQL access is read-only by construction. The parts that can modify anything are ofrag's REST and ESS tools, and those are bounded by the Fusion permissions of the account you configure — see the table above. Everything runs on your machine with your credentials.</p></details>
-
-  <details><summary><span class="q">Q.05</span> Which tool should I pick if I only want one?</summary>
-    <p>Split it by how your client connects. Anything JDBC-based — DBeaver, SQL Developer, DataGrip, your own JVM code — takes OFJDBC, and that is the shortest path. Anything that goes through the Oracle client instead, or another Oracle database over a link, needs the TNS proxy: SQLcl and python-oracledb are verified there, while Toad and PL/SQL Developer speak the same protocol but have not been tested, so try before you rely on it. For an AI agent exploring the schema: ofrag. For someone who doesn't write SQL: FusionLens.</p></details>
-
-  <details><summary><span class="q">Q.06</span> Is it really free?</summary>
-    <p>Mostly. OFJDBC is a free download, and the source of an earlier version is on GitHub under MIT. The TNS proxy and FusionLens are free binary downloads with no key and no account. ofrag is the exception: it starts on a two-week trial key, so you can try it on your own tenant before deciding whether it belongs in your stack.</p></details>
-
-  <details><summary><span class="q">Q.07</span> How does this compare to commercial Fusion data tools?</summary>
-    <p>It is a self-hosted option for ad-hoc SQL and AI access, with no data routed through a vendor's servers, and nothing to buy before you can tell whether it works on your tenant. Commercial products cover more ground — scheduling, transformation, governance, support — and change over time; compare against your own requirements rather than against a claim on this page.</p></details>
-</div></section>
-
-<section id="contact" class="hire"><div class="wrap">
-  <div class="lbl"><b>§06</b> Behind the tools</div>
-  <h2>Built close to the wire — drivers, protocols, databases, and the enterprise systems above them.</h2>
-  <p class="lede">Fusion is where these particular tools landed, but the work behind them is ordinary systems engineering: reading protocols out of packet captures, making drivers behave, modelling a schema nobody documented, and getting data out of systems that would rather not hand it over. If something here is broken, missing, or you are stuck on the tenant side, say so — bug reports and awkward questions are equally welcome, and I read every one.</p>
-  <div class="cta">
-    <a class="btn primary" href="https://www.linkedin.com/in/srudenko/" target="_blank" rel="noopener noreferrer" data-conv="contact-linkedin">Get in touch — LinkedIn</a>
+<section class="plain contact" id="contact"><div class="wrap">
+  <h2>Working on something like this?</h2>
+  <p>If you are stuck getting data out of Oracle, found a bug in one of the tools, or want to compare notes, write to me. I read every message.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://www.linkedin.com/in/srudenko/" target="_blank" rel="noopener noreferrer" data-conv="contact-linkedin">Write on LinkedIn</a>
     <a class="btn" href="mailto:sergey.rudenko.ba@gmail.com" data-conv="contact-email">sergey.rudenko.ba@gmail.com</a>
-  </div>
-  <div class="notes" style="margin-top:38px">
-    <div class="note"><h4>Protocol depth</h4><p>Oracle Net (TNS/TTC) implemented from scratch, across two protocol generations and thin, OCI and dblink dialects — the kind of claim you check by connecting a client, not by reading about it.</p></div>
-    <div class="note"><h4>The whole schema</h4><p>25,000+ Fusion tables indexed and searchable, and the domain knowledge of which ones actually matter for a given accounting question.</p></div>
-    <div class="note"><h4>In production</h4><p>Consultants and in-house teams run these against live tenants on real projects — not demos, and not only mine.</p></div>
+    <a class="btn" href="https://github.com/krokozyab" target="_blank" rel="noopener noreferrer" data-conv="all-repos">github.com/krokozyab</a>
   </div>
 </div></section>
+</main>
 
 <footer><div class="wrap">
-  <div class="fgrid">
-    <div>
-      <h5>Tools</h5>
-      <ul>
-        <li><a href="https://github.com/krokozyab/ofjdbc" target="_blank" rel="noopener noreferrer">OFJDBC</a></li>
-        <li><a href="https://github.com/krokozyab/ofquack" target="_blank" rel="noopener noreferrer">ofquack</a></li>
-        <li><a href="https://github.com/krokozyab/ofrag" target="_blank" rel="noopener noreferrer">ofrag</a></li>
-        <li><a href="https://github.com/krokozyab/oracle-fusion-tns-proxy" target="_blank" rel="noopener noreferrer">Oracle Fusion TNS Proxy</a></li>
-        <li><a href="https://github.com/krokozyab/FL" target="_blank" rel="noopener noreferrer">FusionLens</a></li>
-      </ul>
-    </div>
-    <div>
-      <h5>Reading</h5>
-      <ul>
-        <li><a href="https://www.linkedin.com/pulse/analysis-ad-hoc-sql-query-tools-oracle-fusion-cloud-sergey-rudenko-igaif/" target="_blank" rel="noopener noreferrer">Ad-hoc SQL tools, compared</a></li>
-        <li><a href="https://www.linkedin.com/pulse/bridging-gap-using-open-source-jdbc-driver-oracle-fusion-rudenko-i6cwf/" target="_blank" rel="noopener noreferrer">Bridging the gap with OFJDBC</a></li>
-        <li><a href="https://medium.com/@rudenko.s/oracle-fusion-oracle-ebs-and-your-files-in-one-sql-session-edebb2c04678" target="_blank" rel="noopener noreferrer">Fusion, EBS and your files in one SQL session</a></li>
-        <li><a href="https://youtu.be/tCHShFHWbZk" target="_blank" rel="noopener noreferrer">FusionLens — demo video</a></li>
-      </ul>
-    </div>
-    <div>
-      <h5>Contact</h5>
-      <ul>
-        <li><a href="https://github.com/krokozyab" target="_blank" rel="noopener noreferrer">github.com/krokozyab</a></li>
-        <li><a href="https://www.linkedin.com/in/srudenko/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-        <li><a href="mailto:sergey.rudenko.ba@gmail.com">sergey.rudenko.ba@gmail.com</a></li>
-      </ul>
-    </div>
-  </div>
-  <p>© Oracle Fusion Tooling · built by Sergey Rudenko. ofquack is open source under MIT, OFJDBC publishes the source of an earlier version under MIT;
-     the other tools are binary downloads.
-     Not affiliated with, endorsed by or supported by Oracle Corporation.
-     &ldquo;Oracle&rdquo;, &ldquo;Oracle Fusion Cloud&rdquo;, &ldquo;SQL Developer&rdquo; and &ldquo;SQLcl&rdquo; are trademarks of Oracle and/or its affiliates, used here descriptively.</p>
+  <p>© Sergey Rudenko. Independent work, not affiliated with, endorsed by or supported by Oracle Corporation. Oracle, Oracle Fusion Cloud and SQLcl are trademarks of Oracle and/or its affiliates; DuckDB is a trademark of the DuckDB Foundation. The names are used here only to describe what the tools work with.</p>
 </div></footer>
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "ItemList",
-  "name": "Oracle Fusion Tooling",
-  "description": "Free tools for reading Oracle Fusion Cloud through its BI Publisher web service.",
-  "itemListElement": [
-    {"@type":"SoftwareApplication","name":"OFJDBC","applicationCategory":"DeveloperApplication","operatingSystem":"Any (JVM)","license":"https://opensource.org/licenses/MIT","url":"https://github.com/krokozyab/ofjdbc","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},
-    {"@type":"SoftwareApplication","name":"ofquack","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","license":"https://opensource.org/licenses/MIT","url":"https://github.com/krokozyab/ofquack","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},
-    {"@type":"SoftwareApplication","name":"ofrag","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://github.com/krokozyab/ofrag"},
-    {"@type":"SoftwareApplication","name":"Oracle Fusion TNS Proxy","alternateName":"oratofusionproxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","url":"https://github.com/krokozyab/oracle-fusion-tns-proxy","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},
-    {"@type":"SoftwareApplication","name":"FusionLens","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","url":"https://github.com/krokozyab/FL","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+  "@type": "Person",
+  "name": "Sergey Rudenko",
+  "url": "https://oraclefusionsql.com/",
+  "image": "https://github.com/krokozyab.png",
+  "knowsAbout": [
+    "Oracle Database",
+    "Oracle Fusion Cloud",
+    "DuckDB",
+    "SQL",
+    "JDBC",
+    "TNS/TTC protocol"
+  ],
+  "sameAs": [
+    "https://github.com/krokozyab",
+    "https://www.linkedin.com/in/srudenko/",
+    "https://medium.com/@rudenko.s"
   ]
 }
 </script>
