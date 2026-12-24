@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  Free. Read-only. No middleware. Your existing SQL client.
+  Free. Read-only. No middleware. Your existing SQL client.<br>
+  <strong>No Fusion account? <a href="docs/training_demo.md">Practise on the training database</a>.</strong>
 </p>
 
 <p align="center">
@@ -37,6 +38,12 @@ environment, with no OFJDBC-hosted services or intermediate data relay.
 Use DBeaver, IntelliJ IDEA or another JDBC-compatible tool to explore
 Fusion tables, investigate business transactions, monitor integrations
 and build reusable analytical queries.
+
+**🎓 Learn Fusion SQL without Fusion.** OFJDBC comes with a training
+database: a fictional company with linked data from order to ledger, and
+145 questions with answers and SQL. It is a local DuckDB file with the same
+table structure as Fusion, not an Oracle product.
+[Start practising →](docs/training_demo.md)
 
 **Read-only by design. Customer-controlled deployment.**
 
