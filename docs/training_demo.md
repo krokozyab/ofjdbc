@@ -4,7 +4,7 @@ The training project is a local [DuckDB](https://duckdb.org) database made for O
 database: it is one file on your computer, and your queries never leave it. Its tables and columns have the same names and
 structure as those in Oracle Fusion Cloud Applications, so the SQL you practise here is the SQL you will write there.
 
-In it you find a fictional company with linked data, and 145 questions with answers and SQL. You need no Fusion account, no login
+In it you find a fictional company with linked data, and 177 questions with answers and SQL. You need no Fusion account, no login
 and no network. Use it to learn the tables, to try the driver before connecting it to your own Fusion, or to teach others.
 
 All companies, people, numbers and amounts are made up; no real company's data is in it. Standard codes, such as lookups,
@@ -29,13 +29,20 @@ demo is that day too.
 
 | Schema | What it holds |
 |---|---|
-| `FUSION` | About 12,500 tables and views with their columns and descriptions; almost 500 of them have rows, from Financials, Procurement, Order Management, Inventory, Manufacturing, Costing, HR and Payroll |
+| `FUSION` | About 12,500 tables and views with their columns and descriptions; about 670 of them have rows, from Financials, Procurement, Order Management, Inventory, Manufacturing, Costing, HR and Payroll, with the setups behind the documents, roles and data access |
 | `DEMO` | The training material: `STORIES`, `LEARNING_PATHS`, `TABLES_WITH_DATA` (start here to see which tables have rows), `DICTIONARY`, `FOREIGN_KEYS` |
 | `DUCK` | Your own local workspace for this demo, apart from the one of your real connections |
 
 The documents belong together: an order leads to its shipment, invoice, receipt, accounting entry and balance, so a question can
 be followed from one module to the next. Some things are wrong on purpose — invoices on hold, a voided payment, rejected
-import rows, suppliers entered twice — because finding out why is the exercise.
+import rows, suppliers entered twice, a role left after a transfer — because finding out why is the exercise.
+
+The setups explain the documents, so you can ask not only what happened but why:
+
+- **Finance:** accounting rules, automatic accounts, tax rates, tolerances, direct debits
+- **Supply chain:** buyers, approval rules, receiving tolerances, transfer routes, pick waves
+- **HR and payroll:** vacation accrual, absence reasons, the accounts pay is costed to
+- **Security:** who has which role, how they got it, and which business units, ledgers and warehouses it opens
 
 ## 2. Set it up in DBeaver
 
@@ -115,13 +122,13 @@ A path is a list of stories in a good order:
 | Path | What you learn | Stories |
 |---|---|---:|
 | 1 First queries | Read one table, join, add up without counting twice, read dated rows | 12 |
-| 2 Procure to pay | Follow a purchase from the requisition to the bank | 14 |
-| 3 Order to cash | Follow an order from its hold to the money | 12 |
-| 4 Record to report | Follow an amount from the document to General Ledger, and close a month | 13 |
-| 5 Hire to retire | Count people right, then follow their pay to General Ledger | 14 |
-| 6 Stock and production | Know what is in stock, what goes into a product and what it costs | 14 |
-| 7 Production support | Find out why something did not run, load, get approved or match | 13 |
-| 8 Integration developer | Read only what changed, keep a copy, compare environments | 9 |
+| 2 Procure to pay | Follow a purchase from the requisition to the bank | 15 |
+| 3 Order to cash | Follow an order from its hold to the money | 16 |
+| 4 Record to report | Follow an amount from the document to General Ledger, and close a month | 15 |
+| 5 Hire to retire | Count people right, then follow their pay to General Ledger | 17 |
+| 6 Stock and production | Know what is in stock, what goes into a product and what it costs | 16 |
+| 7 Production support | Find out why something did not run, load, get approved or match | 21 |
+| 8 Integration developer | Read only what changed, keep a copy, compare environments | 12 |
 
 ```sql
 SELECT step, story_id, question, where_to_look
@@ -142,7 +149,7 @@ Scripts write only to your computer. `LOCAL_EFFECTS` of a story says what: `DUCK
 ## 6. A second environment to compare with
 
 Host `demo-test` is the same company as a test environment where some setups differ. Make a second connection with it and keep
-both open; each is the other's comparison environment. Stories 45 to 47 use it, for example:
+both open; each is the other's comparison environment. Stories 45 to 47, 156, 165 and 177 use it, for example:
 
 ```sql
 SELECT * FROM OFJDBC.DIFF_FEATURES;
@@ -155,8 +162,8 @@ SELECT * FROM OFJDBC.DIFF_FEATURES;
   `LISTAGG`); `ROWNUM`, the `(+)` join, `CONNECT BY` and PL/SQL packages do not work. Write `FETCH FIRST n ROWS ONLY`, `LEFT JOIN` and a
   recursive `WITH` instead: Fusion takes these too.
 - Most tables are empty: only those in `DEMO.TABLES_WITH_DATA` have rows.
-- Some driver commands need a real Fusion and say so. `IMPORT ERRORS`, `ESS REQUESTS`, `ORG STRUCTURE` and `LOOKUP` work.
-- There is no access control: you see every row, including HR's.
+- Some driver commands need a real Fusion and say so. `IMPORT ERRORS`, `ESS REQUESTS`, `ORG STRUCTURE`, `USER ACCESS` and `LOOKUP` work.
+- There is no access control: you see every row, including HR's. Roles and data access are there to study, they do not limit you.
 
 ## 8. Messages and what to do
 
