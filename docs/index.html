@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sergey Rudenko: SQL tools for Oracle Database and Oracle Fusion Cloud</title>
-<meta name="description" content="Sergey Rudenko builds database drivers and DuckDB extensions: OFJDBC (JDBC driver for Oracle Fusion), oracle_scanner (Oracle Database from DuckDB without an Oracle client), ofquack (Oracle Fusion from DuckDB) and ofrag (MCP server that lets AI assistants work with Oracle Fusion).">
+<title>Oracle Fusion Cloud SQL, DuckDB and MCP tools for AI agents | Sergey Rudenko</title>
+<meta name="description" content="Tools that connect Oracle Fusion Cloud and Oracle Database to SQL clients, DuckDB and AI agents: OFJDBC (read-only JDBC driver), ofrag (MCP server and RAG over Fusion metadata), oracle_scanner and ofquack.">
 <meta name="author" content="Sergey Rudenko">
 <link rel="canonical" href="https://oraclefusionsql.com/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://oraclefusionsql.com/">
-<meta property="og:title" content="Sergey Rudenko: SQL tools for Oracle data">
-<meta property="og:description" content="Database drivers, DuckDB extensions and an MCP server for AI assistants, for Oracle Database and Oracle Fusion Cloud.">
+<meta property="og:title" content="Sergey Rudenko: Oracle data for SQL and AI agents">
+<meta property="og:description" content="An MCP server, a JDBC driver and DuckDB extensions for Oracle Fusion Cloud and Oracle Database.">
 <meta property="og:image" content="https://github.com/krokozyab.png?size=400">
 <meta name="twitter:card" content="summary">
 
@@ -62,7 +62,7 @@
   .bar nav a{text-decoration:none;color:var(--muted)}
   .bar nav a:hover{color:var(--ink)}
 
-  .hero .wrap{display:grid;grid-template-columns:1fr 200px;gap:28px 64px;align-items:center;padding-top:80px;padding-bottom:76px}
+  .hero .wrap{display:grid;grid-template-columns:1fr 200px;gap:28px 64px;align-items:center;padding-top:60px;padding-bottom:52px}
   .hero h1{font-size:clamp(38px,5.6vw,66px);line-height:1.08;letter-spacing:-.01em}
   .hero p{font-size:19px;color:var(--muted);max-width:58ch;margin-top:24px}
   .hero img{width:200px;height:200px;border-radius:50%}
@@ -70,6 +70,11 @@
   .btn{display:inline-block;padding:10px 20px;border:1px solid var(--ink);text-decoration:none;font-size:16px}
   .btn.primary,.btn:hover{background:var(--ink);color:var(--paper)}
   .btn.primary:hover{background:var(--ofjdbc);border-color:var(--ofjdbc)}
+
+  .index{border-top:1px solid var(--ink);padding:26px 0}
+  .index ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
+  .index li{display:grid;grid-template-columns:130px 1fr;gap:0 16px;padding:7px 0}
+  .index li a{color:var(--c)}
 
   /* Each project is shown by the SQL it makes possible. */
   .project{border-top:1px solid var(--ink);padding:56px 0}
@@ -110,7 +115,7 @@
     .hero img{grid-row:1;width:104px;height:104px}
     .hero p{font-size:17px}
     .project,.plain{padding:42px 0}
-    .project .wrap,.behind{grid-template-columns:minmax(0,1fr)}
+    .project .wrap,.behind,.index ul{grid-template-columns:minmax(0,1fr)}
     .also div{grid-template-columns:1fr}
     pre{font-size:12.5px;padding:16px}
   }
@@ -127,8 +132,8 @@
 <main>
 <header class="hero"><div class="wrap">
   <div>
-    <h1>I build tools that open Oracle data to ordinary SQL.</h1>
-    <p>Database drivers, DuckDB extensions and a server for AI assistants, for Oracle Database and for Oracle Fusion Cloud. You can try all four main ones for free, and the quickest way to judge them is to run them.</p>
+    <h1>I connect Oracle data to SQL and AI agents.</h1>
+    <p>An MCP server, a JDBC driver and DuckDB extensions for Oracle Fusion Cloud and Oracle Database. They run on your own computer, and the SQL they send to Fusion can only read.</p>
     <div class="actions">
       <a class="btn primary" href="#tools">See the projects</a>
       <a class="btn" href="/playground/">Try SQL in your browser</a>
@@ -137,8 +142,17 @@
   <img src="https://github.com/krokozyab.png?size=400" width="200" height="200" alt="Sergey Rudenko">
 </div></header>
 
-<div id="tools">
-<section class="project" style="--c:var(--ofjdbc)"><div class="wrap">
+<nav class="index" id="tools" aria-label="Projects"><div class="wrap">
+  <ul>
+    <li style="--c:var(--ofjdbc)"><a href="#ofjdbc">OFJDBC</a><span>Fusion in DBeaver and other JDBC clients</span></li>
+    <li style="--c:var(--ofrag)"><a href="#ofrag">ofrag</a><span>Oracle Fusion for AI assistants, over MCP</span></li>
+    <li style="--c:var(--scanner)"><a href="#oracle_scanner">oracle_scanner</a><span>Oracle Database and its vectors, from DuckDB</span></li>
+    <li style="--c:var(--ofquack)"><a href="#ofquack">ofquack</a><span>Fusion beside your files, in DuckDB</span></li>
+  </ul>
+</div></nav>
+
+<div>
+<section class="project" id="ofjdbc" style="--c:var(--ofjdbc)"><div class="wrap">
   <div>
     <h2>OFJDBC</h2>
     <h3>Oracle Fusion Cloud in DBeaver, or any other JDBC client</h3>
@@ -181,12 +195,13 @@
   difference will break.</pre>
 </div></section>
 
-<section class="project" style="--c:var(--scanner)"><div class="wrap">
+<section class="project" id="oracle_scanner" style="--c:var(--scanner)"><div class="wrap">
   <div>
     <h2>oracle_scanner</h2>
     <h3>Oracle Database from DuckDB, with no Oracle client</h3>
     <p>A DuckDB extension that speaks Oracle's network protocol itself, in C++. No Instant Client, no ODBC, no Java: installing it is one statement.</p>
     <p>It reads and writes, inside real transactions. Filters, joins and totals run in Oracle when the answer is certain to be the same, and large tables are read through several sessions at one point in time.</p>
+    <p>In Oracle Database 23ai it also reads <code>VECTOR</code> and native <code>JSON</code> columns. For retrieval, Oracle ranks the nearest rows and only those travel.</p>
     <p class="fine">Open source, Apache 2.0. Checked against live Oracle 19c, 23ai and Autonomous Database.</p>
     <div class="links"><a href="https://duckdb.org/community_extensions/extensions/oracle_scanner" target="_blank" rel="noopener noreferrer" data-conv="scanner-duckdb">On duckdb.org</a><a href="https://github.com/krokozyab/quack-oracle" target="_blank" rel="noopener noreferrer" data-conv="scanner-card">quack-oracle on GitHub</a></div>
   </div>
@@ -198,10 +213,15 @@
 
 <i>-- a Parquet file into an Oracle table</i>
 <b>INSERT INTO</b> o.ITEMS
-<b>SELECT</b> * <b>FROM</b> 'new_items.parquet';</pre>
+<b>SELECT</b> * <b>FROM</b> 'new_items.parquet';
+
+<i>-- the ten nearest documents, ranked by Oracle</i>
+<b>SELECT</b> id, title, distance
+  <b>FROM</b> oracle_vector_search('ora', 'DOCS',
+       'EMBEDDING', $question, k := 10);</pre>
 </div></section>
 
-<section class="project" style="--c:var(--ofquack)"><div class="wrap">
+<section class="project" id="ofquack" style="--c:var(--ofquack)"><div class="wrap">
   <div>
     <h2>ofquack</h2>
     <h3>Oracle Fusion beside your other data</h3>
@@ -224,10 +244,12 @@
 </div>
 
 <section class="plain"><div class="wrap">
-  <h2>Smaller tools for Fusion</h2>
+  <h2>Smaller tools</h2>
   <dl class="also">
+    <div><dt><a href="https://github.com/krokozyab/qexcel" target="_blank" rel="noopener noreferrer" data-conv="qexcel-card">QExcel</a></dt><dd>Fusion data in Excel tables and formulas: Oracle SQL fetches it, DuckDB joins it with the tables of your workbook.</dd></div>
     <div><dt><a href="https://github.com/krokozyab/FL" target="_blank" rel="noopener noreferrer" data-conv="fusionlens-card">FusionLens</a></dt><dd>A desktop client for accountants: from a General Ledger balance down to the journal and its source document, without SQL.</dd></div>
     <div><dt><a href="https://github.com/krokozyab/oracle-fusion-tns-proxy" target="_blank" rel="noopener noreferrer" data-conv="tns-card">TNS Proxy</a></dt><dd>Makes Fusion answer like an Oracle database on port 1521, so that SQLcl or a database link from EBS can read it.</dd></div>
+    <div><dt><a href="https://github.com/krokozyab/Agent-Fusion" target="_blank" rel="noopener noreferrer" data-conv="agent-fusion-card">Agent Fusion</a></dt><dd>Local search in your code and documents for coding agents, over MCP. Works with any project, not only Oracle.</dd></div>
   </dl>
 </div></section>
 
@@ -251,8 +273,8 @@
 
 <section class="plain" id="faq"><div class="wrap">
   <h2>Before you use them</h2>
-  <details><summary>Can any of this change my data?</summary>
-    <p>SQL sent to Fusion through these tools is read-only. The exceptions are deliberate: oracle_scanner writes to an Oracle database when you tell it to, and ofrag has tools for Fusion's REST services, scheduled processes and Oracle Integration runs that can change data, within the rights of your account. Its setting <code>OFMCP_READ_ONLY=true</code> refuses them all.</p></details>
+  <details open><summary>Can a tool or an AI agent change my data?</summary>
+    <p>SQL sent to Fusion can only read, whoever writes it: a person or an agent. Two tools can write by other ways. ofrag has tools for Fusion's REST services, scheduled processes and Oracle Integration runs; start it with <code>OFMCP_READ_ONLY=true</code> and it refuses every change. oracle_scanner writes to an Oracle database when you tell it to; attach the database with <code>READ_ONLY</code> and it does not.</p></details>
   <details><summary>Where does my data go?</summary>
     <p>From your Oracle system to your computer. Nothing passes through servers of mine. If you connect an AI assistant, its provider receives what you write and what the tools return to the conversation. On the training database, ofrag's queries return only a fictional company's data.</p></details>
   <details><summary>What has to be installed in Fusion?</summary>
@@ -291,6 +313,8 @@
     "DuckDB",
     "SQL",
     "JDBC",
+    "Model Context Protocol",
+    "Retrieval-augmented generation",
     "TNS/TTC protocol"
   ],
   "sameAs": [
