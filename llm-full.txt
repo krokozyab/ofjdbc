@@ -331,25 +331,23 @@ files to one catalog folder, connect; `CHECK SETUP` verifies it.
 
 ## RELATED PROJECTS
 
-### ofrag — Oracle Fusion RAG Engine
+### ofrag — MCP server for Oracle Fusion
     https://github.com/krokozyab/ofrag
 
-    An MCP server that turns LLMs (like Claude) into Oracle Fusion data agents.
-    While OFJDBC provides low-level JDBC access via SOAP, ofrag builds on the same
-    Oracle Fusion connectivity to offer a higher-level agentic interface:
+    Lets AI assistants (Claude Code, Codex, Gemini CLI, Cursor, VS Code, Claude Desktop
+    and other MCP clients) work with Oracle Fusion. OFJDBC is for people in a SQL client;
+    ofrag is for an assistant that plans the steps and chooses the tools. 56 tools:
 
-    - Natural language → SQL: user asks a business question, LLM generates and
-      executes SQL against Fusion via the same BI Publisher SOAP mechanism
-    - SQL linting via AST: parses SQL locally against cached Oracle schema,
-      gives the LLM structural feedback (missing columns, wrong tables) before
-      executing — reduces hallucinations and wasted tokens
-    - Local RAG tools: fuzzy search, semantic discovery, module context analyzers
-      that traverse the Oracle schema cache without hitting Fusion
-    - Optional vector search: Gemini embeddings over 25K+ table/view descriptions
-      and 500+ REST API resources for semantic schema discovery
-    - Universal REST client: self-discovering Oracle Fusion REST API agent with
-      full CRUD (GET/POST/PUT/PATCH/DELETE), managed SSO, bulk export with
-      automatic pagination
-    - Shared infrastructure: same SSO browser auth flow, same DuckDB metadata
-      cache (~/.ofjdbc/metadata.db), same Oracle Fusion SOAP endpoint
-
+    - Schema: 27,800 tables and views with 1.1 million columns in a local DuckDB file
+      (metadata.db, its own download), searched without queries to Fusion
+    - Joins taken from Oracle's own views, SQL checked locally before it runs
+    - Live SQL through BI Publisher reports (query-only), REST, BI Publisher reports,
+      scheduled processes, import errors, FBDI files, user access, audit history, approvals
+    - Several environments in one session, comparison of their setup
+    - Oracle Integration: read runs and errors, resubmit or abort a run
+    - Setup knowledge: 8,401 reference documents of Oracle's open-source Fusion Setup
+      Configuration Registry, searched offline
+    - Works without a Fusion connection or login on the training database
+      ofjdbc-demo.db (12,500 tables and views, 670 filled with fictional data)
+    - REST writes, submit_ess_job and oic_run_action can change data;
+      OFMCP_READ_ONLY=true refuses them

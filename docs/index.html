@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sergey Rudenko: SQL tools for Oracle Database and Oracle Fusion Cloud</title>
-<meta name="description" content="Sergey Rudenko builds database drivers and DuckDB extensions: OFJDBC (JDBC driver for Oracle Fusion), oracle_scanner (Oracle Database from DuckDB without an Oracle client) and ofquack (Oracle Fusion from DuckDB).">
+<meta name="description" content="Sergey Rudenko builds database drivers and DuckDB extensions: OFJDBC (JDBC driver for Oracle Fusion), oracle_scanner (Oracle Database from DuckDB without an Oracle client), ofquack (Oracle Fusion from DuckDB) and ofrag (MCP server that lets AI assistants work with Oracle Fusion).">
 <meta name="author" content="Sergey Rudenko">
 <link rel="canonical" href="https://oraclefusionsql.com/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://oraclefusionsql.com/">
 <meta property="og:title" content="Sergey Rudenko: SQL tools for Oracle data">
-<meta property="og:description" content="Database drivers and DuckDB extensions for Oracle Database and Oracle Fusion Cloud.">
+<meta property="og:description" content="Database drivers, DuckDB extensions and an MCP server for AI assistants, for Oracle Database and Oracle Fusion Cloud.">
 <meta property="og:image" content="https://github.com/krokozyab.png?size=400">
 <meta name="twitter:card" content="summary">
 
@@ -40,7 +40,7 @@
 <style>
   :root{
     --paper:#f5f0e6; --card:#fbf8f1; --ink:#1c1a17; --muted:#655f55; --rule:#d8d0c0;
-    --ofjdbc:#a04521; --scanner:#2d6a8e; --ofquack:#8c3b52;
+    --ofjdbc:#a04521; --scanner:#2d6a8e; --ofquack:#8c3b52; --ofrag:#4b6a35;
     --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -128,7 +128,7 @@
 <header class="hero"><div class="wrap">
   <div>
     <h1>I build tools that open Oracle data to ordinary SQL.</h1>
-    <p>Database drivers and DuckDB extensions, for Oracle Database and for Oracle Fusion Cloud. The three main ones are free, and the quickest way to judge them is to run them.</p>
+    <p>Database drivers, DuckDB extensions and a server for AI assistants, for Oracle Database and for Oracle Fusion Cloud. You can try all four main ones for free, and the quickest way to judge them is to run them.</p>
     <div class="actions">
       <a class="btn primary" href="#tools">See the projects</a>
       <a class="btn" href="/playground/">Try SQL in your browser</a>
@@ -154,6 +154,31 @@
 
 <i>-- why were rows of this import rejected?</i>
 <b>IMPORT ERRORS</b> 1234567;</pre>
+</div></section>
+
+<section class="project" id="ofrag" style="--c:var(--ofrag)"><div class="wrap">
+  <div>
+    <h2>ofrag</h2>
+    <h3>Your AI assistant, working in Oracle Fusion</h3>
+    <p>An MCP server for Claude Code, Codex, Gemini CLI, Cursor, VS Code and others. Give the assistant a whole job: it finds the tables, takes the joins from Oracle's own views, checks its SQL and runs it.</p>
+    <p>It also reads import errors, approvals, audit history and Oracle Integration runs, compares environments, and looks up what a setup depends on in 8,401 Oracle reference documents.</p>
+    <p>If your company does not let an AI near its Fusion, use it with the training database: 12,500 real table structures, the data of a fictional company, and no connection to yours.</p>
+    <p class="fine">Free to use without a Fusion connection, no registration. Windows and macOS on Apple Silicon.</p>
+    <div class="links"><a href="https://github.com/krokozyab/ofrag" target="_blank" rel="noopener noreferrer" data-conv="ofrag-card">ofrag on GitHub</a><a href="https://github.com/krokozyab/ofrag#work-without-connecting-your-fusion" target="_blank" rel="noopener noreferrer" data-conv="ofrag-without-fusion">Start without Fusion</a></div>
+  </div>
+<pre><i># what you can ask</i>
+<b>&gt;</b> Write a BI Publisher query for unpaid
+  AP invoices with supplier, business unit
+  and open holds, and test it.
+
+<b>&gt;</b> Last night's supplier invoice import
+  rejected rows. Group them by cause and
+  tell me what to correct in the file
+  and what in Fusion.
+
+<b>&gt;</b> Compare the Payables setup of TEST
+  and PROD. Explain what each
+  difference will break.</pre>
 </div></section>
 
 <section class="project" style="--c:var(--scanner)"><div class="wrap">
@@ -201,7 +226,6 @@
 <section class="plain"><div class="wrap">
   <h2>Smaller tools for Fusion</h2>
   <dl class="also">
-    <div><dt><a href="https://github.com/krokozyab/ofrag" target="_blank" rel="noopener noreferrer" data-conv="ofrag-card">ofrag</a></dt><dd>An MCP server that lets Claude, Gemini and other AI assistants find the right Fusion tables and check their SQL before it runs. Starts on a two-week trial key.</dd></div>
     <div><dt><a href="https://github.com/krokozyab/FL" target="_blank" rel="noopener noreferrer" data-conv="fusionlens-card">FusionLens</a></dt><dd>A desktop client for accountants: from a General Ledger balance down to the journal and its source document, without SQL.</dd></div>
     <div><dt><a href="https://github.com/krokozyab/oracle-fusion-tns-proxy" target="_blank" rel="noopener noreferrer" data-conv="tns-card">TNS Proxy</a></dt><dd>Makes Fusion answer like an Oracle database on port 1521, so that SQLcl or a database link from EBS can read it.</dd></div>
   </dl>
@@ -228,15 +252,15 @@
 <section class="plain" id="faq"><div class="wrap">
   <h2>Before you use them</h2>
   <details><summary>Can any of this change my data?</summary>
-    <p>SQL sent to Fusion through these tools is read-only. The exceptions are deliberate: oracle_scanner writes to an Oracle database when you tell it to, and ofrag has tools for Fusion's REST services and scheduled processes that can write, within the rights of your account.</p></details>
+    <p>SQL sent to Fusion through these tools is read-only. The exceptions are deliberate: oracle_scanner writes to an Oracle database when you tell it to, and ofrag has tools for Fusion's REST services, scheduled processes and Oracle Integration runs that can change data, within the rights of your account. Its setting <code>OFMCP_READ_ONLY=true</code> refuses them all.</p></details>
   <details><summary>Where does my data go?</summary>
-    <p>From your Oracle system to your computer. Nothing passes through servers of mine. If you connect an AI assistant, its provider sees what you send to it.</p></details>
+    <p>From your Oracle system to your computer. Nothing passes through servers of mine. If you connect an AI assistant, its provider receives what you write and what the tools return to the conversation. On the training database, ofrag's queries return only a fictional company's data.</p></details>
   <details><summary>What has to be installed in Fusion?</summary>
     <p>A small BI Publisher report, uploaded once by someone with access to the catalog. OFJDBC, ofquack and the other Fusion tools share it. The <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/setup_guide.md" target="_blank" rel="noopener noreferrer">setup guide</a> has the files and the steps. oracle_scanner needs nothing on the Oracle server.</p></details>
   <details><summary>Can an EBS database read Fusion over a database link?</summary>
     <p>Yes, through the TNS Proxy: an ordinary <code>CREATE DATABASE LINK</code>, with nothing installed on the database host. Checked from Oracle 19c and the 23ai generation; older releases have not been tried.</p></details>
   <details><summary>I have no Fusion account. Can I still try something?</summary>
-    <p>Yes. The <a href="/playground/">playground</a> runs in your browser, and OFJDBC comes with a <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md" target="_blank" rel="noopener noreferrer">training database</a> of a fictional company for DBeaver.</p></details>
+    <p>Yes. The <a href="/playground/">playground</a> runs in your browser, and OFJDBC comes with a <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md" target="_blank" rel="noopener noreferrer">training database</a> of a fictional company for DBeaver. ofrag gives the same database to your AI assistant.</p></details>
 </div></section>
 
 <section class="plain contact" id="contact"><div class="wrap">

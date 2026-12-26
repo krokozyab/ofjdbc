@@ -58,5 +58,5 @@ The driver deploys a lightweight `.xdo` report template on BI Publisher that pas
 
 ## Related Projects
 
-- **ofrag** (https://github.com/krokozyab/ofrag) — MCP server that turns LLMs into Oracle Fusion data agents. RAG engine with SQL linting via AST, semantic schema search, universal REST client. Shares the same SSO auth, DuckDB cache, and SOAP connectivity as OFJDBC.
+- **ofrag** (https://github.com/krokozyab/ofrag) — MCP server that lets AI assistants (Claude Code, Codex, Gemini CLI, Cursor, VS Code, …) work with Oracle Fusion: 56 tools for schema search, joins, SQL checks and queries, REST, BI Publisher, import errors, approvals, audit history, environment comparison, setup knowledge and Oracle Integration. Also works without a Fusion connection or login, on the training database `ofjdbc-demo.db`.
 

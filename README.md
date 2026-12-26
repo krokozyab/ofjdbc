@@ -457,7 +457,7 @@ In DBeaver set **View/Format → Set … transform → URL** on the link column 
 
 **Related tools** ([oraclefusionsql.com](https://oraclefusionsql.com)):
 - [QExcel](https://github.com/krokozyab/qexcel) — Oracle Fusion data in Excel tables and formulas
-- [ofrag](https://github.com/krokozyab/ofrag) — MCP server: lets Claude, OpenAI or Gemini find tables, check SQL and query Fusion
+- [ofrag](https://github.com/krokozyab/ofrag) — MCP server for Claude Code, Codex, Gemini CLI and other AI assistants: write and test SQL, investigate failed imports, compare environments, trace Oracle Integration runs. Also works without a Fusion connection, on the training database
 - [Oracle Fusion TNS Proxy](https://github.com/krokozyab/oracle-fusion-tns-proxy) — Fusion as an Oracle database for SQL Developer, Excel, Power BI and `dblink` from EBS
 
 </details>
