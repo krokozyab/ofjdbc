@@ -326,7 +326,8 @@ A snapshot keeps the configuration (active versions, connection settings, schedu
 - **`DATA_COMPLETE`** is true only when what was read is enough for the row's conclusion. It is false when a list was cut (`LAST`, or OIC's paging limit), when a read failed, or when a limit of reads was reached; a warning says which. `STATUS UNKNOWN` in `OVERVIEW` means OIC gave too little to say OK.
 - **Times** are UTC. A run's start is when it began, not when its schedule queued it.
 - **What is counted.** Only activated integrations are listed (except in `INTEGRATION_VERSIONS`), and counts cover the window asked for.
-- **Projects.** Views and commands show what lies outside OIC projects, unless you name a project (section 3). The comparisons with another instance, snapshots, `DOCUMENT` and `OVERVIEW` do not look inside projects.- **Cancel.** Cancel and the query timeout also stop OIC reads.
+- **Projects.** Views and commands show what lies outside OIC projects, unless you name a project (section 3). The comparisons with another instance, snapshots and `OVERVIEW` do not look inside projects.
+- **Cancel.** Cancel and the query timeout also stop OIC reads.
 - **Speed.** Most views answer in a few seconds. Schedules read one answer per integration, so the first read of `SCHEDULES`, `SCHEDULE_HEALTH`, `RUN_DURATIONS`, `INTEGRATION_VERSIONS` or `DEPLOYMENT_CHECK` can take 10–30 seconds on an instance with many integrations.
 - **Who sees what.** OIC decides with your own sign-in. Monitoring needs a monitoring role; schedules, connections, certificates, integration versions and dependencies need read access to the design time. Without the right to read agents or certificates, `HEALTH` gives the rest and a warning.
 
