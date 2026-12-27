@@ -11,6 +11,11 @@ BIP SEARCH 'GL_JE_LINES';       -- the lines of SQL that name it, and the report
 
 Nothing is written to Fusion.
 
+> [!IMPORTANT]
+> **Schema `BIP` is a copy, and it does not update by itself.** When somebody adds, changes or deletes a report in Fusion, you
+> see it here only after the next `REFRESH BIP`. Run it again before you rely on an answer, or let the driver do it when you
+> connect: set [`bipRefreshHours`](#keep-the-copy-up-to-date). `SELECT * FROM BIP.LOADS` shows how old the copy is.
+
 ## Read the catalog
 
 | Command | What it does |
@@ -29,6 +34,27 @@ their folders are walked, with `READ_STATE` `NOT READ` until their SQL is read: 
 shows the local copy again. Closing the connection stops a background read; the next one goes on from there.
 
 The copy belongs to one environment and one user, because each user sees only their own folders.
+
+## Keep the copy up to date
+
+**By hand:** run `REFRESH BIP` again. It reads only new and changed reports, and drops the deleted ones. If the reports you
+work on are in one folder, `REFRESH BIP '/Custom/Financials'` is much faster than all of `/Custom`.
+
+**When you connect:** set `bipRefreshHours` to the age, in hours, from which the copy is too old. `24` means about once a day:
+
+- in DBeaver: **Edit Connection → Driver properties → `bipRefreshHours`** = `24`
+- or in the URL: `…?bipRefreshHours=24`
+
+| | |
+|---|---|
+| Default | `0`: off, nothing is read when you connect |
+| What it reads | Only folders you have read before. **Run `REFRESH BIP` once yourself first** |
+| When | In the background, after you connect; you can work at once, though queries may be slower until it ends |
+| How to see it | `BIP.LOADS`: `NOT FINISHED` while it reads, then `COMPLETE` |
+| If you disconnect | It stops and goes on at the next connection |
+| If it fails | The reason is in `BIP.LOADS`; it is tried again after the same number of hours |
+
+It checks the age only when a connection opens. If you leave DBeaver connected for days, reconnect or run `REFRESH BIP`.
 
 ## Search
 

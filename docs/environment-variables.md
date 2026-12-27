@@ -43,6 +43,7 @@ The driver reads its settings from four places. There are two kinds of settings,
 | `duckTransactions` | `ofjdbc.duckTransactions` | `OFJDBC_DUCK_TRANSACTIONS` | `false` | Whether Commit and Rollback apply to DUCK tables ([below](#duck-workspace-ofjdbc_duck_db)) |
 | `history` | `ofjdbc.history` | `OFJDBC_HISTORY` | `false` | Keep the rows of every Fusion query ([below](#query-history-ofjdbc_history)) |
 | `historyMaxRows` | `ofjdbc.historyMaxRows` | `OFJDBC_HISTORY_MAX_ROWS` | `1000000` | Most rows kept in the history |
+| `bipRefreshHours` | `ofjdbc.bipRefreshHours` | `OFJDBC_BIP_REFRESH_HOURS` | `0` | Refresh schema `BIP` in the background on connect when the copy is older than so many hours; `0` off, and the copy then changes only with `REFRESH BIP` ([Search in reports](bip_catalog.md#keep-the-copy-up-to-date)) |
 | `rest` | `ofjdbc.rest` | `OFJDBC_REST` | `true` | `false` hides the `REST` schemas |
 | `restApi` | `ofjdbc.restApi` | `OFJDBC_REST_API` | `fscmRestApi` | REST API families: one, a list or `all` |
 | `restVersion` | `ofjdbc.restVersion` | `OFJDBC_REST_VERSION` | `latest` | REST API version |
