@@ -62,10 +62,10 @@
   .bar nav a{text-decoration:none;color:var(--muted)}
   .bar nav a:hover{color:var(--ink)}
 
-  .hero .wrap{display:grid;grid-template-columns:1fr 200px;gap:28px 64px;align-items:center;padding-top:60px;padding-bottom:52px}
-  .hero h1{font-size:clamp(38px,5.6vw,66px);line-height:1.08;letter-spacing:-.01em}
+  .hero .wrap{padding-top:60px;padding-bottom:52px}
+  .hero h1{font-size:clamp(32px,4.4vw,52px);line-height:1.12;letter-spacing:-.01em}
   .hero p{font-size:19px;color:var(--muted);max-width:58ch;margin-top:24px}
-  .hero img{width:200px;height:200px;border-radius:50%}
+  .hero .who{font-size:16px;margin:0 0 14px}
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
   .btn{display:inline-block;padding:10px 20px;border:1px solid var(--ink);text-decoration:none;font-size:16px}
   .btn.primary,.btn:hover{background:var(--ink);color:var(--paper)}
@@ -111,8 +111,7 @@
 
   @media (max-width:820px){
     body{font-size:16px}
-    .hero .wrap{grid-template-columns:1fr;padding-top:44px;padding-bottom:48px}
-    .hero img{grid-row:1;width:104px;height:104px}
+    .hero .wrap{padding-top:44px;padding-bottom:48px}
     .hero p{font-size:17px}
     .project,.plain{padding:42px 0}
     .project .wrap,.behind,.index ul{grid-template-columns:minmax(0,1fr)}
@@ -132,14 +131,14 @@
 <main>
 <header class="hero"><div class="wrap">
   <div>
-    <h1>I connect Oracle data to SQL and AI agents.</h1>
-    <p>An MCP server, a JDBC driver and DuckDB extensions for Oracle Fusion Cloud and Oracle Database. They run on your own computer, and the SQL they send to Fusion can only read.</p>
+    <p class="who">Sergey Rudenko · Open-source Oracle tooling &amp; technical writing</p>
+    <h1>Making Oracle Fusion Cloud and Oracle Database easier to query, understand, and share.</h1>
+    <p>Free SQL, DuckDB, and MCP tools for Oracle practitioners, DBAs, and engineers. They run on your own machine, with no SaaS middleman, and the SQL they send to Fusion can only read. Training databases are included, so anyone can learn without a Fusion account.</p>
     <div class="actions">
-      <a class="btn primary" href="#tools">See the projects</a>
+      <a class="btn primary" href="#tools">Explore the projects</a>
       <a class="btn" href="/playground/">Try SQL in your browser</a>
     </div>
   </div>
-  <img src="https://github.com/krokozyab.png?size=400" width="200" height="200" alt="Sergey Rudenko">
 </div></header>
 
 <nav class="index" id="tools" aria-label="Projects"><div class="wrap">
@@ -285,9 +284,14 @@
     <p>Yes. The <a href="/playground/">playground</a> runs in your browser, and OFJDBC comes with a <a href="https://github.com/krokozyab/ofjdbc/blob/master/docs/training_demo.md" target="_blank" rel="noopener noreferrer">training database</a> of a fictional company for DBeaver. ofrag gives the same database to your AI assistant.</p></details>
 </div></section>
 
+<section class="plain" id="about"><div class="wrap behind">
+  <h2>About the author</h2>
+  <p>I’m Sergey Rudenko, a Senior Oracle Techno-Functional Architect and former Technical Consulting Manager at Oracle. After 20+ years working with Oracle E-Business Suite, Fusion Cloud ERP, and enterprise integrations, I spend my free time building free and open-source connectivity tools, writing deep-dive articles, and documenting how Oracle protocols and data models actually work — so the next engineer spends less time stuck.</p>
+</div></section>
+
 <section class="plain contact" id="contact"><div class="wrap">
-  <h2>Working on something like this?</h2>
-  <p>If you are stuck getting data out of Oracle, found a bug in one of the tools, or want to compare notes, write to me. I read every message.</p>
+  <h2>Building, learning, or reviewing Oracle systems?</h2>
+  <p>If you hit a bug, want to share feedback on a tool, are preparing a technical article or talk, or just got stuck extracting data from Oracle — reach out. I read every message.</p>
   <div class="actions">
     <a class="btn primary" href="https://www.linkedin.com/in/srudenko/" target="_blank" rel="noopener noreferrer" data-conv="contact-linkedin">Write on LinkedIn</a>
     <a class="btn" href="mailto:sergey.rudenko.ba@gmail.com" data-conv="contact-email">sergey.rudenko.ba@gmail.com</a>
